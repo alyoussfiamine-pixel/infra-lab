@@ -405,6 +405,7 @@ tr:last-child td{border-bottom:none}
   color:#8195b3;font-size:12px;
 }
 .toast{
+  pointer-events:none;
   position:fixed;z-index:100;bottom:25px;right:25px;
   padding:14px 20px;border:1px solid #43dfaa50;background:#102d2c;
   border-radius:13px;color:var(--green);box-shadow:var(--shadow);max-width:90vw;
@@ -451,6 +452,7 @@ tr:last-child td{border-bottom:none}
   .nested{margin-left:7px;padding-left:12px}
   .pdf-row{padding:14px;gap:10px}
   .pdf-row .btn{width:100%}
+  .section-head>.row{gap:8px}
   .section-head h2{font-size:21px}
   .btn{padding:10px 13px;font-size:13px}
   .tab{padding:9px 13px;font-size:13px}
@@ -576,7 +578,7 @@ tr:last-child td{border-bottom:none}
           <h1>Révise à ton <span class="cyan">rythme.</span></h1>
           <p>Retrouve tes sujets d'examen, maîtrise les commandes et teste tes connaissances en réseau et systèmes.</p>
           <div class="row mt">
-            <button class="btn primary" data-go="pratique">Lancer un quiz <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-right"/></svg></button>
+            <button class="btn primary" data-go="pratique" data-launch="quiz">Lancer un quiz <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-right"/></svg></button>
             <button class="btn" data-go="resumes">Voir les résumés</button>
           </div>
         </div>
@@ -669,8 +671,8 @@ tr:last-child td{border-bottom:none}
       </div>
       <div class="notice mt">
         <span data-icon="info"></span>
-        <div><strong>Ouverture des PDF locaux</strong>
-          <p>Place les cinq fichiers PDF dans le même dossier que <code>index.html</code>, en conservant exactement leurs noms. Les boutons ouvrent directement ces fichiers. Les autres fonctionnalités restent disponibles sans les PDF.</p>
+        <div><strong>Consulter les PDF</strong>
+          <p>Clique sur « Ouvrir » pour consulter un sujet. Les rubriques Commandes et Théorique proposent aussi leurs fiches en PDF. Pour les consulter hors ligne, garde les sept PDF dans le même dossier que <code>index.html</code>.</p>
         </div>
       </div>
       <div class="source mt">
@@ -698,7 +700,10 @@ tr:last-child td{border-bottom:none}
           <h1>Commandes</h1>
           <p>Choisis un module pour retrouver les commandes expliquées.</p>
         </div>
-        <button class="btn primary" id="printCommands"><span data-icon="print"></span> PDF des commandes</button>
+        <div class="row">
+          <a class="btn primary" id="openCommands" href="Infra_Lab_Commandes.pdf" target="_blank" rel="noopener" aria-label="Ouvrir le PDF des commandes dans un nouvel onglet"><span data-icon="exam"></span> Ouvrir le PDF</a>
+          <button class="btn" id="printCommands" aria-label="Imprimer les fiches de commandes"><span data-icon="print"></span> Imprimer</button>
+        </div>
       </div>
       <div class="notice warning mb">
         <span data-icon="alert"></span>
@@ -732,7 +737,7 @@ tr:last-child td{border-bottom:none}
         <span class="small muted" id="searchCount" aria-live="polite"></span>
       </div>
       <div id="commandsContent"></div>
-      <p class="small mt">Le bouton PDF imprime toutes les fiches de commandes des deux modules, indépendamment du filtre actif. Choisis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
+      <p class="small mt">« Imprimer » regroupe les commandes des deux modules, quel que soit le filtre actif. Tu peux aussi choisir « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
     </section>
     <section id="page-theorie" class="page" hidden>
       <div class="section-head">
@@ -741,7 +746,10 @@ tr:last-child td{border-bottom:none}
           <h1>Théorique</h1>
           <p>Les thèmes à comprendre dans les épreuves étudiées.</p>
         </div>
-        <button class="btn primary" id="printTheory"><span data-icon="print"></span> PDF de la théorie</button>
+        <div class="row">
+          <a class="btn primary" id="openTheory" href="Infra_Lab_Theorie.pdf" target="_blank" rel="noopener" aria-label="Ouvrir le PDF de la théorie dans un nouvel onglet"><span data-icon="exam"></span> Ouvrir le PDF</a>
+          <button class="btn" id="printTheory" aria-label="Imprimer les fiches de théorie"><span data-icon="print"></span> Imprimer</button>
+        </div>
       </div>
       <div class="notice mb">
         <span data-icon="info"></span>
@@ -820,7 +828,8 @@ function toggleMenu(open){
   $("menuBtn").setAttribute("aria-expanded",String(open));
   $("menuBtn").setAttribute("aria-label",open?"Fermer le menu":"Ouvrir le menu");
   $("menuBtn").innerHTML=icon(open?"close":"menu");
-  if(open) document.querySelector(".nav button.active").focus();
+  $("sidebar").inert=mobileQuery.matches&&!open;
+  if(open)document.querySelector(".nav button.active").focus({preventScroll:true});
 }
 $("menuBtn").addEventListener("click",()=>toggleMenu(!document.body.classList.contains("menu-open")));
 $("backdrop").addEventListener("click",()=>toggleMenu(false));
@@ -849,6 +858,10 @@ document.addEventListener("click",e=>{
   const btn=e.target.closest("[data-go]");
   if(btn){
     if(btn.dataset.commandEnv)selectEnvironment(btn.dataset.commandEnv);
+    if(btn.dataset.launch==="quiz"){
+      if(quiz.finished)startQuiz();
+      selectPractice("quiz");
+    }
     navigate(btn.dataset.go);
   }
 });
@@ -900,7 +913,7 @@ function showPapers(module){
     btn.setAttribute("aria-pressed",String(m===module));
   });
   $("pdfList").hidden=false;
-  $("pdfList").innerHTML=`<div class="row between"><h3>Sujets ${module}</h3><span class="tag neutral">${papers[module].length} fichiers locaux</span></div>`+
+  $("pdfList").innerHTML=`<div class="row between"><h3>Sujets ${module}</h3><span class="tag neutral">${papers[module].length} PDF</span></div>`+
     papers[module].map(p=>`
       <div class="pdf-row">
         <div class="pdf-icon" aria-hidden="true">PDF</div>
@@ -2258,13 +2271,15 @@ function renderFlash(){
     $("flashCard").focus({preventScroll:true});
   });
 }
+function selectPractice(mode){
+  practiceMode=mode;
+  selectTabs("practiceTabs","practice",mode);
+  $("quizArea").hidden=mode!=="quiz";
+  $("flashArea").hidden=mode!=="flash";
+}
 $("practiceTabs").addEventListener("click",e=>{
   const b=e.target.closest("[data-practice]");
-  if(!b)return;
-  practiceMode=b.dataset.practice;
-  selectTabs("practiceTabs","practice",practiceMode);
-  $("quizArea").hidden=practiceMode!=="quiz";
-  $("flashArea").hidden=practiceMode!=="flash";
+  if(b)selectPractice(b.dataset.practice);
 });
 $("practiceFilters").addEventListener("click",e=>{
   const b=e.target.closest("[data-filter]");
@@ -2283,24 +2298,10 @@ startFlash();
 
 const mobileQuery=window.matchMedia("(max-width:850px)");
 function updateSidebar(){
-  if(!mobileQuery.matches)toggleMenu(false);
-  if("inert" in $("sidebar")){
-    $("sidebar").inert=mobileQuery.matches&&!document.body.classList.contains("menu-open");
-  }
+  toggleMenu(false);
 }
-const menuObserver=new MutationObserver(updateSidebarState);
-function updateSidebarState(){
-  if("inert" in $("sidebar")){
-    $("sidebar").inert=mobileQuery.matches&&!document.body.classList.contains("menu-open");
-  }
-}
-menuObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
 if(mobileQuery.addEventListener)mobileQuery.addEventListener("change",updateSidebar);
 else if(mobileQuery.addListener)mobileQuery.addListener(updateSidebar);
-$("menuBtn").addEventListener("click",()=>{
-  updateSidebarState();
-  if(document.body.classList.contains("menu-open"))document.querySelector(".nav button.active").focus();
-});
 updateSidebar();
 </script>
 </body>
