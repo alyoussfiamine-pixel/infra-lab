@@ -15,7 +15,7 @@ jobs:
           node --input-type=module <<'JS'
           import { chromium } from "playwright-core";
           import assert from "node:assert/strict";
-          import { spawnSync } from "node:child_process";
+          import { writeFileSync } from "node:fs";
           const site = "https://alyoussfiamine-pixel.github.io/infra-lab/";
           const expected = new Map([["EFM 103 (1).pdf",748040],["EFMR-CASA-SETAT-2025-2026-V1.pdf",1394379],["EFMR-CASA-SETAT-2025-2026-V2.pdf",1282607],["EFMR-FES-MEKNAS-2022-2023-V2.pdf",4164718],["EFMR_FES_M103_V1-2.pdf",658129],["Infra_Lab_Commandes.pdf",275956],["Infra_Lab_Theorie.pdf",97246]]);
           const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -46,11 +46,7 @@ jobs:
                 assert.equal(bytes.length,expected.get(name),name);
                 assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
                 assert(bytes.subarray(-128).toString().includes('%%EOF'));
-                const info = spawnSync('pdfinfo',['-'],{input:bytes,encoding:'utf8'});
-                if(!info.error){
-                  assert.equal(info.status,0,info.stderr);
-                  console.log(name, info.stdout.match(/Pages:\s+\d+/)?.[0]);
-                }
+                if (width===1366) writeFileSync(name,bytes);
                 const network = ctx.waitForEvent('response',{predicate:r=>r.url()===url.href});
                 await a.click();
                 const opened = await network;
@@ -86,11 +82,24 @@ jobs:
                 const b=page.locator(s);
                 await b.click();
                 clicks++;
+                if (clicks<=65 || clicks%25===0) {
+                  const extra = await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+                  if(extra>1)console.log("Overflow",width,s,extra);
+                }
                 if(s.startsWith('[data-copy=')){
                   await page.waitForFunction(selector=>document.querySelector(selector).textContent.includes('Copié'),s);
                   const expectedText=await b.locator('xpath=ancestor::article[1]//pre').textContent();
                   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expectedText);
                 }
+              });
+              await page.exposeFunction("testPaper",async id=>{
+                assert(["#printCommands","#printTheory"].includes(id));
+                await page.emulateMedia({media:"print"});
+                assert(await page.locator("#printRoot").isVisible());
+                assert(!(await page.locator(".main").isVisible()));
+                assert(!(await page.locator("#sidebar").isVisible()));
+                await page.pdf({path: id.slice(1)+"-"+width+".pdf",preferCSSPageSize:true});
+                await page.emulateMedia({media:"screen"});
               });
               const result=await page.evaluate(async()=>{
                 async function exercise(doc,win,click,fill,assert){
@@ -116,6 +125,7 @@ jobs:
                     };
                     await click(id);
                     assert(win.printChecked===id,'print opened');
+                    await win.testPaper(id);
                     win.dispatchEvent(new win.Event('afterprint'));
                     assert(!doc.body.classList.contains('printing'),'print cleanup');
                   };
@@ -221,3 +231,33 @@ jobs:
             await browser.close();
           }
           JS
+      - name: Render all seven live documents and check both print layouts
+        run: |
+          python3 -m pip install --target .pdf-check --no-deps --only-binary=:all: PyMuPDF==1.26.5
+          PYTHONPATH=.pdf-check python3 - <<'PY'
+          import pathlib, pymupdf
+          files = sorted(pathlib.Path('.').glob('*.pdf'))
+          assert len(files)==11
+          for path in files:
+              with pymupdf.open(path) as pdf:
+                  assert pdf.is_pdf and not pdf.needs_pass and len(pdf)>0
+                  empty, content = [], []
+                  for i,page in enumerate(pdf):
+                      pix = page.get_pixmap(matrix=pymupdf.Matrix(.65,.65),colorspace=pymupdf.csGRAY)
+                      if min(pix.samples)>248:
+                          empty.append(i+1)
+                      if path.name.startswith('print'):
+                          content.append(page.get_text())
+                  print(path, 'pages:',len(pdf),'blank:',empty, 'repaired:',pdf.is_repaired)
+                  if path.name.startswith('print'):
+                      text = ' '.join(' '.join(content).split())
+                      print('Extracted:',text[:95],text[-95:])
+                      assert not empty
+                      assert "Lancer un quiz" not in text and "Meilleur résultat" not in text
+                      if path.name.startswith("printCommands"):
+                          assert "Fiches de commandes" in text and "RIPv2" in text and "Get-Service" in text and "chmod" in text and "ipconfig" in text
+                          assert "Révision théorique" not in text
+                      else:
+                          assert "Révision théorique" in text and "EtherChannel" in text and "Permissions Linux" in text
+                          assert "Fiches de commandes" not in text
+          PY
