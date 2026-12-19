@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infra Lab — Réviser les réseaux</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f1e9;color:#182548;font-family:Arial,sans-serif}
+button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.w{width:min(1100px,calc(100% - 48px));margin:auto}
+header{border-bottom:1px solid #aab2be}nav{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:-1px;font-size:22px}.brand b{color:#e75d3f}nav span{font-size:12px;letter-spacing:2px}
+.hero{padding:65px 0;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}.tag{font:700 12px monospace;letter-spacing:2px;color:#ec5b3d}h1{font-size:clamp(46px,6vw,76px);line-height:.97;letter-spacing:-4px;margin:20px 0}
+.hero p{color:#596577;line-height:1.7;max-width:480px}.map{background:#2148c0;color:white;padding:28px;min-height:235px;display:flex;flex-direction:column;justify-content:space-between}.map .nodes{display:flex;align-items:center;justify-content:space-between}
+.nodes b{border:1px solid #9fb6ff;padding:15px;font:700 14px monospace}.nodes i{height:1px;background:#9fb6ff;flex:1}.map small{font:12px monospace;letter-spacing:1px}.bar{border-top:1px solid #aab2be;padding:23px 0;display:flex;justify-content:space-between}
+.study{background:#fff;border:1px solid #aab2be;padding:30px;margin-bottom:26px}h2{font-size:32px;letter-spacing:-1.5px;margin:8px 0 20px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button,.controls button{border:1px solid #182548;background:white;color:#182548;padding:10px 15px}
+.tabs button[aria-pressed=true],.controls .primary{background:#2148c0;color:white;border-color:#2148c0}.flash{background:#e8edfb;min-height:180px;padding:25px;margin:18px 0}.flash strong{display:block;font:700 28px monospace;margin:15px 0}.flash p{line-height:1.5}.controls{display:flex;gap:8px;flex-wrap:wrap}
+.quiz{background:#182548;color:#fff;padding:32px;margin-bottom:60px}.quiz p{line-height:1.5}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{background:transparent;color:white;border:1px solid #8291b5;padding:15px;text-align:left}.choices button:hover{background:#2b3d66}
+.quiz .next{background:#f08b69;border:0;padding:12px 18px;color:#182548;font-weight:bold}footer{border-top:1px solid #aab2be;padding:24px 0;font:12px monospace}.muted{color:#607087}@media(max-width:700px){.hero,.choices{grid-template-columns:1fr}.hero{padding:40px 0}nav span{display:none}}
+</style></head><body>
+<header><nav class="w"><a class="brand" href="#">INFRA<b>/</b>LAB</a><span>CAHIER DE RÉVISION &nbsp; • &nbsp; 01</span><a href="#quiz">Quiz ↗</a></nav></header>
+<main class="w"><section class="hero"><div><div class="tag">01 / APPRENDRE EN PRATIQUANT</div><h1>Le réseau,<br>en clair.</h1><p>Protocoles, notions réseau et commandes Cisco : révise une fiche, puis teste tes connaissances. B chwiya, ghadi twssel.</p><a href="#fiches">Commencer les fiches ↓</a></div>
+<div class="map" aria-label="Schéma simplifié du réseau"><small>TOPOLOGIE / 01</small><div class="nodes"><b>PC</b><i></i><b>SW</b><i></i><b>R1</b></div><small>APPRENDRE • COMPRENDRE • TESTER</small></div></section>
+<div class="bar"><span class="tag">02 / ESPACE DE RÉVISION</span><span class="muted">Fiches + quiz</span></div><section class="study" id="fiches"><h2>Une fiche à la fois.</h2><p class="muted">Choisis un thème, réfléchis puis révèle la réponse.</p>
+<div class="tabs"><button data-cat="p" onclick="setCat('p')">Protocoles</button><button data-cat="c" onclick="setCat('c')">CLI Cisco</button><button data-cat="b" onclick="setCat('b')">Bases réseau</button></div>
+<div class="flash"><small id="count"></small><strong id="front"></strong><p id="back" hidden></p></div><div class="controls"><button onclick="moveCard(-1)">← Précédente</button><button class="primary" onclick="reveal()">Révéler</button><button onclick="moveCard(1)">Suivante →</button></div></section>
+<section class="quiz" id="quiz"><div class="tag">03 / À TOI DE JOUER</div><h2>Le quiz du lab.</h2><p id="question"></p><div id="choices" class="choices"></div><p id="feedback" aria-live="polite">Choisis une réponse.</p><button class="next" onclick="newQuiz()">Question suivante →</button> <span id="score"></span></section>
+</main><footer><div class="w">INFRA / LAB &nbsp; — &nbsp; Un outil de révision autonome. Cisco IOS peut varier selon le matériel.</div></footer>
+<script>
+    const data=[];
+    data.push(['p','DNS','Associe un nom de domaine à une adresse IP.'],['p','DHCP','Attribue automatiquement une configuration IP aux clients.'],['p','HTTP','Transporte des pages web sans chiffrement natif.'],['p','HTTPS','HTTP protégé par TLS, généralement sur le port 443.']);
+    data.push(['p','TCP','Transport fiable, orienté connexion et ordonné.'],['p','UDP','Transport sans connexion, léger et sans garantie de livraison.'],['p','ARP','Résout une adresse IPv4 en adresse MAC sur le réseau local.']);
+    data.push(['c','enable','Passe du mode utilisateur au mode privilégié.'],['c','configure terminal','Entre en mode de configuration globale.'],['c','show ip interface brief','Résume les adresses IP et états des interfaces.']);
+    data.push(['c','show running-config','Affiche la configuration active en mémoire.'],['c','show vlan brief','Liste les VLAN et les ports associés sur un switch.'],['c','copy running-config startup-config','Enregistre la configuration active pour le prochain démarrage.']);
+    data.push(['b','Switch','Relie les équipements dans un LAN et transmet selon les adresses MAC.'],['b','Routeur','Fait circuler les paquets entre réseaux IP.'],['b','Masque de sous-réseau','Sépare la partie réseau de la partie hôte d’une adresse IPv4.']);
+    data.push(['b','VLAN','Segmente logiquement un réseau de couche 2.'],['b','Passerelle par défaut','Relais utilisé pour joindre un autre réseau.'],['b','Modèle OSI','Modèle conceptuel qui organise les communications en sept couches.']);
+    let cat='p',pos=0,good=0,tries=0; const el=id=>document.getElementById(id); const pool=()=>data.filter(x=>x[0]===cat);
+    function renderCard(){let d=pool(); el('count').textContent='FICHE '+(pos+1)+' / '+d.length; el('front').textContent=d[pos][1]; el('back').textContent=d[pos][2]; el('back').hidden=true;}
+    function moveCard(n){pos=(pos+n+pool().length)%pool().length; renderCard();} function reveal(){el('back').hidden=false;}
+    function setCat(c){cat=c; pos=0; good=0; tries=0; document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===c)); renderCard(); newQuiz();}
+    let answer;
+    function newQuiz(){let opts=pool().sort(()=>Math.random()-.5).slice(0,4); answer=opts[0]; el('question').textContent='À quoi correspond : '+answer[1]+' ?'; el('feedback').textContent='Choisis une réponse.'; el('score').textContent=good+' / '+tries; el('choices').replaceChildren(); opts.sort(()=>Math.random()-.5).forEach(addChoice);}
+    function addChoice(item){let b=document.createElement('button'); b.textContent=item[2]; b.onclick=()=>choose(item); el('choices').append(b);}
+    function choose(item){tries++; if(item===answer)good++; el('feedback').textContent=item===answer?'Bien joué !':'Pas tout à fait. '+answer[2]; el('score').textContent=good+' / '+tries; el('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
+    setCat('p');
+</script>
+</body></html>
