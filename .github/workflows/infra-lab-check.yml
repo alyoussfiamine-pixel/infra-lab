@@ -1,0 +1,223 @@
+name: Check Infra Lab on GitHub Pages
+on:
+  push:
+    branches: ['qa/infra-lab-live-9e71c1f']
+permissions: {}
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install the Chrome test driver
+        run: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.56.1
+      - name: Check published buttons, PDFs, quiz and cards
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from "playwright-core";
+          import assert from "node:assert/strict";
+          import { spawnSync } from "node:child_process";
+          const site = "https://alyoussfiamine-pixel.github.io/infra-lab/";
+          const expected = new Map([["EFM 103 (1).pdf",748040],["EFMR-CASA-SETAT-2025-2026-V1.pdf",1394379],["EFMR-CASA-SETAT-2025-2026-V2.pdf",1282607],["EFMR-FES-MEKNAS-2022-2023-V2.pdf",4164718],["EFMR_FES_M103_V1-2.pdf",658129],["Infra_Lab_Commandes.pdf",275956],["Infra_Lab_Theorie.pdf",97246]]);
+          const browser = await chromium.launch({ channel: "chrome", headless: true });
+          try {
+            const errors = [];
+            const completed = new Set();
+            for (const width of [1366,390]) {
+              const ctx = await browser.newContext({
+                viewport:{ width, height:844 }, reducedMotion:'reduce',
+                permissions:['clipboard-read','clipboard-write']
+              });
+              const page = await ctx.newPage();
+              page.setDefaultTimeout(9000);
+              page.on('pageerror', e => errors.push(e.message));
+              const res = await page.goto(site, {waitUntil:'load'});
+              assert.equal(res.status(),200);
+              await page.locator('#openCommands').waitFor({state:'attached'});
+              console.log('Loaded Infra Lab at width',width);
+              const openPDF = async a=>{
+                const url = new URL(await a.getAttribute('href'),site);
+                const name = decodeURIComponent(url.pathname.split('/').pop());
+                assert.equal(url.origin,new URL(site).origin);
+                assert(expected.has(name),name);
+                const response = await ctx.request.get(url.toString());
+                assert.equal(response.status(),200,name);
+                assert.match(response.headers()['content-type'],/^application\/pdf/i);
+                const bytes = await response.body();
+                assert.equal(bytes.length,expected.get(name),name);
+                assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+                assert(bytes.subarray(-128).toString().includes('%%EOF'));
+                const info = spawnSync('pdfinfo',['-'],{input:bytes,encoding:'utf8'});
+                if(!info.error){
+                  assert.equal(info.status,0,info.stderr);
+                  console.log(name, info.stdout.match(/Pages:\s+\d+/)?.[0]);
+                }
+                const network = ctx.waitForEvent('response',{predicate:r=>r.url()===url.href});
+                await a.click();
+                const opened = await network;
+                assert([200,206].includes(opened.status()));
+                console.log('Opened',name,opened.status(),bytes.length);
+                for (const child of ctx.pages()) if(child!==page)await child.close();
+                await page.bringToFront();
+                completed.add(name);
+              };
+              const livePDFs=async selector=>{
+                const anchors=await page.locator(selector).all();
+                for(const a of anchors)await openPDF(a);
+              };
+              for (const mod of ['M103','M104']) {
+                await page.locator('#exam'+mod).click();
+                await livePDFs('#pdfList a');
+              }
+              for (const [sec,link] of [['commandes','#openCommands'],['theorie','#openTheory']]){
+                if(width<850)await page.click('#menuBtn');
+                await page.locator('[data-page="'+sec+'"]').click();
+                await livePDFs(link);
+              }
+              assert.equal(completed.size,7);
+              await page.reload();
+              if(width<850){
+                await page.click('#menuBtn');await page.keyboard.press('Escape');
+                assert.equal(await page.getAttribute('#menuBtn','aria-expanded'),'false');
+                await page.click('#menuBtn');await page.locator('#backdrop').click({position:{x:360,y:400}});
+              }
+              let clicks=0;
+              await page.exposeFunction('testClick',async s=>{
+                assert.match(s,/^[.#\[a-zA-Z0-9\] ="_-]+$/);
+                const b=page.locator(s);
+                await b.click();
+                clicks++;
+                if(s.startsWith('[data-copy=')){
+                  await page.waitForFunction(selector=>document.querySelector(selector).textContent.includes('Copié'),s);
+                  const expectedText=await b.locator('xpath=ancestor::article[1]//pre').textContent();
+                  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expectedText);
+                }
+              });
+              const result=await page.evaluate(async()=>{
+                async function exercise(doc,win,click,fill,assert){
+                  const el=s=>doc.querySelector(s), all=s=>Array.from(doc.querySelectorAll(s));
+                  const current=key=>assert(!el('#page-'+key).hidden,'section '+key);
+                  const pressed=s=>assert(el(s).getAttribute('aria-pressed')==='true',s);
+                  const links=new Set(), issues=[];
+                  const check=(ok,msg)=>{if(!ok)issues.push(msg)};
+                  const nav=async key=>{
+                    if(win.matchMedia('(max-width:850px)').matches)await click('#menuBtn');
+                    await click('[data-page="'+key+'"]');
+                    current(key);
+                  };
+                  const verifyLink=a=>{
+                    assert(a.target==='_blank'&&a.getAttribute('rel').includes('noopener'),'PDF target');
+                    links.add(decodeURIComponent(a.getAttribute('href')));
+                  };
+                  const printCheck=async (id,n)=>{
+                    win.print=()=>{
+                      const root=el('#printRoot');
+                      assert(doc.body.classList.contains('printing')&&root.querySelectorAll('.print-item').length===n,'print '+id);
+                      win.printChecked=id;
+                    };
+                    await click(id);
+                    assert(win.printChecked===id,'print opened');
+                    win.dispatchEvent(new win.Event('afterprint'));
+                    assert(!doc.body.classList.contains('printing'),'print cleanup');
+                  };
+                  await click('.hero [data-go="resumes"]');current('resumes');
+                  await nav('examens');
+                  await click('#efmChoice');assert(el('#efmPanel').hidden,'EFM close');
+                  await click('#efmChoice');assert(!el('#efmPanel').hidden,'EFM open');
+                  for(const [module,n] of [['M103',2],['M104',3]]){
+                    await click('#exam'+module);pressed('#exam'+module);
+                    const rows=all('#pdfList a');
+                    assert(rows.length===n,'EFM '+module);rows.forEach(verifyLink);
+                  }
+                  await click('#regionalChoice');assert(!el('#regionalPanel').hidden&&el('#efmPanel').hidden,'regional open');
+                  await click('#regionalChoice');assert(el('#regionalPanel').hidden,'regional close');
+                  await click('#efmChoice');
+                  for(const m of ['M103','M104']){
+                    await nav('resumes');
+                    await click('[data-summary="'+m+'"]');pressed('[data-summary="'+m+'"]');
+                    assert(all('#summaryContent .lesson').length>=8,'lessons');
+                    await click('#summaryContent [data-go="commandes"]');current('commandes');
+                    assert(el('#envLabel').textContent.includes(m==='M103'?'Cisco':'Linux'),'course shortcuts');
+                  }
+                  await nav('resumes');await click('#summaryContent [data-go="pratique"]');current('pratique');
+                  await nav('commandes');
+                  await click('#cmdM104');await click('[data-env="powershell"]');
+                  let copies=0;
+                  for(const [select,n,term] of [['#cmdM103',13,'hostname'],['#cmdM104',8,'Get-Help'],['[data-env="linux"]',10,'chmod'],['[data-env="cmd"]',6,'ipconfig'],['[data-env="powershell"]',8,'Get-Process']]){
+                    await click(select);pressed(select);
+                    assert(all('.cmd-card').length===n,'command count '+select);
+                    await fill('#commandSearch',term);assert(all('.cmd-card').length>0&&all('.cmd-card').length<n,'search '+term);
+                    await fill('#commandSearch','zzNoEntry');assert(all('.cmd-card').length===0,'no match');
+                    await click('#clearSearch');assert(el('#commandSearch').value===''&&all('.cmd-card').length===n,'clear');
+                    if(copies<37)for(const b of all('[data-copy]')){
+                      await click('[data-copy="'+b.dataset.copy+'"]');
+                      assert(b.textContent.includes('Copié'),'copy '+b.dataset.copy);
+                      copies++;
+                    }
+                  }
+                  await printCheck('#printCommands',37);
+                  all('#page-commandes a[href]').forEach(verifyLink);
+                  await nav('theorie');
+                  for(const [m,n] of [['M104',5],['M103',7]]){
+                    await click('[data-theory="'+m+'"]');pressed('[data-theory="'+m+'"]');
+                    assert(all('.theory-card').length===n,'theory '+m);
+                  }
+                  await printCheck('#printTheory',12);
+                  all('#page-theorie a[href]').forEach(verifyLink);
+                  check(links.size===7,'Expected 7 PDF links, found '+links.size);
+                  await nav('pratique');
+                  for(const filter of ['M103','M104','all']){
+                    await click('[data-filter="'+filter+'"]');
+                    assert(el('#quizArea .progress').getAttribute('aria-valuemax')===(filter==='all'?'32':'16'),'quiz filter');
+                  }
+                  await click('#restartPractice');
+                  let score=0;
+                  for(let i=0;i<32;i++){
+                    assert(el('#nextQuestion').disabled,'next initially disabled');
+                    await click('[data-answer="'+i%4+'"]');
+                    assert(all('.option.correct').length===1&&all('.option').every(b=>b.disabled),'feedback');
+                    score+=all('.option.wrong').length===0?1:0;
+                    assert(el('#quizArea .tag.green').textContent.includes(score+' / 32'),'score');
+                    await click('#nextQuestion');
+                  }
+                  assert(el('#resultHeading')&&el('.score-circle').textContent.includes(Math.round(100*score/32)+' %'),'final score');
+                  if(score<32){
+                    await click('#reviewErrors');
+                    assert(+el('#quizArea .progress').getAttribute('aria-valuemax')===32-score,'review');
+                    for(let i=0;i<32-score;i++){await click('[data-answer="0"]');await click('#nextQuestion')}
+                  }
+                  await click('#quizAgain');
+                  await click('[data-practice="flash"]');await click('#restartPractice');
+                  assert(el('#prevFlash').disabled,'first card');
+                  await click('#nextFlash');await click('#prevFlash');
+                  for(let i=0;i<32;i++){
+                    const t=el('.flash-text').textContent;
+                    await click('#flashCard');pressed('#flashCard');
+                    assert(el('.flash-text').textContent!==t,'reveal '+i);
+                    await click('#revealFlash');assert(el('.flash-text').textContent===t,'flip '+i);
+                    await click('#nextFlash');
+                  }
+                  assert(el('#prevFlash').disabled,'flash restart');
+                  await nav('examens');await click('.hero [data-go="pratique"]');current('pratique');
+                  check(!el('#quizArea').hidden,'Quiz shortcut left flashcards open');
+                  await click('[data-practice="quiz"]');
+                  await nav('examens');
+                  if(win.matchMedia('(max-width:850px)').matches)await click('#menuBtn');
+                  await click('.side-card [data-go="pratique"]');current('pratique');
+                  return {links:[...links],copies,score,issues};
+                }
+                return exercise(document,window,window.testClick,(s,v)=>{
+                  const input=document.querySelector(s);
+                  input.value=v;
+                  input.dispatchEvent(new Event('input',{bubbles:true}));
+                },(ok,msg)=>{if(!ok)throw new Error(msg)});
+              });
+              console.log('Test result',width,clicks,JSON.stringify(result));
+              assert.deepEqual(result.issues,[]);
+              assert.equal(result.copies,37);
+              assert.equal(errors.length,0,JSON.stringify(errors));
+              await ctx.close();
+            }
+          } finally {
+            await browser.close();
+          }
+          JS
