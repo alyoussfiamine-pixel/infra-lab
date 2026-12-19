@@ -1,41 +1,2307 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infra Lab — Réviser les réseaux</title>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1c">
+<title>Infra Lab — Révision Infrastructure Digitale</title>
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f1e9;color:#182548;font-family:Arial,sans-serif}
-button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.w{width:min(1100px,calc(100% - 48px));margin:auto}
-header{border-bottom:1px solid #aab2be}nav{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:-1px;font-size:22px}.brand b{color:#e75d3f}nav span{font-size:12px;letter-spacing:2px}
-.hero{padding:65px 0;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}.tag{font:700 12px monospace;letter-spacing:2px;color:#ec5b3d}h1{font-size:clamp(46px,6vw,76px);line-height:.97;letter-spacing:-4px;margin:20px 0}
-.hero p{color:#596577;line-height:1.7;max-width:480px}.map{background:#2148c0;color:white;padding:28px;min-height:235px;display:flex;flex-direction:column;justify-content:space-between}.map .nodes{display:flex;align-items:center;justify-content:space-between}
-.nodes b{border:1px solid #9fb6ff;padding:15px;font:700 14px monospace}.nodes i{height:1px;background:#9fb6ff;flex:1}.map small{font:12px monospace;letter-spacing:1px}.bar{border-top:1px solid #aab2be;padding:23px 0;display:flex;justify-content:space-between}
-.study{background:#fff;border:1px solid #aab2be;padding:30px;margin-bottom:26px}h2{font-size:32px;letter-spacing:-1.5px;margin:8px 0 20px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button,.controls button{border:1px solid #182548;background:white;color:#182548;padding:10px 15px}
-.tabs button[aria-pressed=true],.controls .primary{background:#2148c0;color:white;border-color:#2148c0}.flash{background:#e8edfb;min-height:180px;padding:25px;margin:18px 0}.flash strong{display:block;font:700 28px monospace;margin:15px 0}.flash p{line-height:1.5}.controls{display:flex;gap:8px;flex-wrap:wrap}
-.quiz{background:#182548;color:#fff;padding:32px;margin-bottom:60px}.quiz p{line-height:1.5}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{background:transparent;color:white;border:1px solid #8291b5;padding:15px;text-align:left}.choices button:hover{background:#2b3d66}
-.quiz .next{background:#f08b69;border:0;padding:12px 18px;color:#182548;font-weight:bold}footer{border-top:1px solid #aab2be;padding:24px 0;font:12px monospace}.muted{color:#607087}@media(max-width:700px){.hero,.choices{grid-template-columns:1fr}.hero{padding:40px 0}nav span{display:none}}
-</style></head><body>
-<header><nav class="w"><a class="brand" href="#">INFRA<b>/</b>LAB</a><span>CAHIER DE RÉVISION &nbsp; • &nbsp; 01</span><a href="#quiz">Quiz ↗</a></nav></header>
-<main class="w"><section class="hero"><div><div class="tag">01 / APPRENDRE EN PRATIQUANT</div><h1>Le réseau,<br>en clair.</h1><p>Protocoles, notions réseau et commandes Cisco : révise une fiche, puis teste tes connaissances. B chwiya, ghadi twssel.</p><a href="#fiches">Commencer les fiches ↓</a></div>
-<div class="map" aria-label="Schéma simplifié du réseau"><small>TOPOLOGIE / 01</small><div class="nodes"><b>PC</b><i></i><b>SW</b><i></i><b>R1</b></div><small>APPRENDRE • COMPRENDRE • TESTER</small></div></section>
-<div class="bar"><span class="tag">02 / ESPACE DE RÉVISION</span><span class="muted">Fiches + quiz</span></div><section class="study" id="fiches"><h2>Une fiche à la fois.</h2><p class="muted">Choisis un thème, réfléchis puis révèle la réponse.</p>
-<div class="tabs"><button data-cat="p" onclick="setCat('p')">Protocoles</button><button data-cat="c" onclick="setCat('c')">CLI Cisco</button><button data-cat="b" onclick="setCat('b')">Bases réseau</button></div>
-<div class="flash"><small id="count"></small><strong id="front"></strong><p id="back" hidden></p></div><div class="controls"><button onclick="moveCard(-1)">← Précédente</button><button class="primary" onclick="reveal()">Révéler</button><button onclick="moveCard(1)">Suivante →</button></div></section>
-<section class="quiz" id="quiz"><div class="tag">03 / À TOI DE JOUER</div><h2>Le quiz du lab.</h2><p id="question"></p><div id="choices" class="choices"></div><p id="feedback" aria-live="polite">Choisis une réponse.</p><button class="next" onclick="newQuiz()">Question suivante →</button> <span id="score"></span></section>
-</main><footer><div class="w">INFRA / LAB &nbsp; — &nbsp; Un outil de révision autonome. Cisco IOS peut varier selon le matériel.</div></footer>
+:root{
+  color-scheme:dark;
+  --bg:#080e1c;
+  --sidebar:#0b1222;
+  --panel:#101a2e;
+  --panel2:#15223a;
+  --border:#24334e;
+  --text:#edf3ff;
+  --muted:#9aabc5;
+  --cyan:#36dfed;
+  --violet:#a78bfa;
+  --green:#43dfaa;
+  --orange:#ffbf69;
+  --red:#ff8595;
+  --radius:18px;
+  --shadow:0 12px 35px #00000016;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.6;
+}
+button,input,a{font:inherit}
+button,a{ -webkit-tap-highlight-color:transparent }
+button{cursor:pointer;color:inherit}
+button:disabled{cursor:default;opacity:.48}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:3px solid var(--cyan);
+  outline-offset:4px;
+}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.3;letter-spacing:-.025em}
+h1{font-size:clamp(29px,4vw,43px);font-weight:800}
+h2{font-size:24px}
+h3{font-size:18px}
+h4{font-size:16px}
+p{color:var(--muted)}
+strong{color:var(--text)}
+svg{width:21px;height:21px;flex-shrink:0;vertical-align:middle}
+[hidden]{display:none!important}
+::selection{background:#36dfed38;color:white}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:#2b3d5d;border-radius:10px}
+.skip{
+  position:fixed;top:-100px;left:20px;z-index:100;
+  background:var(--cyan);color:#071220;padding:12px 18px;border-radius:10px
+}
+.skip:focus{top:12px}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:245px;
+  background:var(--sidebar);border-right:1px solid var(--border);
+  padding:28px 17px 22px;display:flex;flex-direction:column;
+  z-index:30;overflow:auto;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 34px}
+.logo{
+  width:43px;height:43px;border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#3ce8ee,#8e79ff);
+  color:#081323;box-shadow:0 0 24px #36dfed20;
+}
+.logo svg{width:27px;height:27px}
+.brand-name{font-size:23px;font-weight:850;letter-spacing:-1px;line-height:1.2}
+.brand-name span{color:var(--cyan)}
+.brand small{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.nav-label{
+  color:#8397b5;font-size:10px;letter-spacing:1.8px;
+  font-weight:700;padding:0 14px 12px;text-transform:uppercase;
+}
+.nav{display:grid;gap:6px}
+.nav button{
+  width:100%;display:flex;align-items:center;gap:13px;
+  background:transparent;border:1px solid transparent;
+  border-radius:12px;padding:13px 14px;
+  color:var(--muted);text-align:left;font-weight:550;
+  transition:background .2s,color .2s;
+}
+.nav button:hover{background:#15223a;color:white}
+.nav button.active{
+  color:var(--cyan);background:#36dfed0e;
+  border-color:#36dfed27;
+}
+.nav button.active:after{
+  content:"";margin-left:auto;width:6px;height:6px;
+  border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)
+}
+.side-spacer{flex:1;min-height:35px}
+.side-card{
+  border:1px solid var(--border);border-radius:15px;
+  padding:17px;background:linear-gradient(145deg,#15223a,#10192c);
+}
+.side-card p{font-size:12px;margin-top:5px}
+.side-card strong{font-size:13px}
+.side-status{
+  margin:18px 5px 0;font-size:12px;color:var(--muted);
+  display:flex;align-items:center;gap:8px
+}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block}
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+  min-height:70px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(20px,4vw,54px);gap:15px;
+  background:#0b1222cc;backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:15;
+}
+.breadcrumb{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.breadcrumb strong{font-weight:600}
+.breadcrumb svg{width:15px;height:15px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:35px;height:35px;display:grid;place-items:center;
+  border-radius:11px;background:#a78bfa1c;color:var(--violet);
+  border:1px solid #a78bfa35;font-size:12px;font-weight:800
+}
+.menu-btn{display:none!important}
+.content{max-width:1250px;margin:auto;padding:35px clamp(20px,4vw,54px) 55px}
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(115deg,#10283a 0%,#12223d 54%,#201d44 100%);
+  border:1px solid #2b4564;border-radius:24px;
+  padding:clamp(25px,4vw,42px);margin-bottom:25px;
+  min-height:225px;display:flex;align-items:center;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(#ffffff05 1px,transparent 1px),
+  linear-gradient(90deg,#ffffff05 1px,transparent 1px);
+  background-size:31px 31px;
+}
+.hero-text{position:relative;z-index:1;max-width:70%}
+.hero h1{margin:10px 0 12px}
+.hero p{font-size:15px;max-width:560px;color:#b4c6df}
+.hero-art{position:absolute;right:1%;width:35%;height:100%;opacity:.9}
+.eyebrow{
+  font-size:11px;letter-spacing:1.6px;font-weight:750;
+  color:var(--cyan);text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;
+}
+.eyebrow:before{content:"";width:18px;height:2px;background:currentColor}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:7px;
+  font-size:11px;font-weight:700;letter-spacing:.025em;
+  color:var(--cyan);background:#36dfed12;border:1px solid #36dfed22;
+}
+.tag.violet{color:var(--violet);background:#a78bfa13;border-color:#a78bfa26}
+.tag.green{color:var(--green);background:#43dfaa12;border-color:#43dfaa25}
+.tag.orange{color:var(--orange);background:#ffbf6912;border-color:#ffbf6928}
+.tag.red{color:var(--red);background:#ff859512;border-color:#ff859528}
+.tag.neutral{color:var(--muted);background:#9aabc511;border-color:#9aabc525}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:32px}
+.stat,.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.stat{display:flex;align-items:center;gap:15px;padding:19px}
+.stat b{display:block;font-size:25px;line-height:1.2}
+.stat small{color:var(--muted);font-size:12px}
+.icon-box{
+  display:grid;place-items:center;flex-shrink:0;
+  width:46px;height:46px;border-radius:13px;
+  color:var(--cyan);background:#36dfed12;
+}
+.icon-box.violet{color:var(--violet);background:#a78bfa15}
+.icon-box.green{color:var(--green);background:#43dfaa12}
+.icon-box.orange{color:var(--orange);background:#ffbf6912}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;flex-wrap:wrap;margin:0 0 20px;
+}
+.section-head p{font-size:14px;margin-top:5px}
+.page-heading{margin-bottom:27px}
+.page-heading h1{margin:8px 0}
+.page-heading p{max-width:780px}
+.card{padding:23px}
+.stack{display:grid;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mt{margin-top:24px}
+.mb{margin-bottom:20px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.cyan{color:var(--cyan)}
+.violet-text{color:var(--violet)}
+.btn{
+  border:1px solid var(--border);background:var(--panel2);
+  border-radius:11px;padding:10px 16px;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:9px;font-size:14px;font-weight:650;transition:.2s;
+}
+.btn svg{width:18px;height:18px}
+.btn:hover:not(:disabled){background:#20314f;border-color:#415979;text-decoration:none}
+.btn.primary{background:var(--cyan);color:#071b26;border-color:var(--cyan)}
+.btn.primary:hover:not(:disabled){background:#77f3fc;transform:translateY(-1px)}
+.btn.purple{background:#a78bfa;color:#130d29;border-color:#a78bfa}
+.btn.purple:hover:not(:disabled){background:#c6b5ff}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.icon-only{padding:10px}
+.btn.small-btn{padding:7px 11px;font-size:12px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.choice{
+  text-align:left;display:flex;align-items:center;gap:17px;
+  width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;transition:.2s;
+}
+.choice:hover{border-color:#4a6588;background:#14213a}
+.choice.selected{background:#102537;border-color:#36dfed65}
+.choice .copy{flex:1;min-width:0}
+.choice .copy b{display:block;font-size:18px;margin-bottom:4px}
+.choice .copy small{display:block;color:var(--muted);font-size:13px}
+.choice>.arrow{color:var(--muted);transition:transform .2s}
+.choice[aria-expanded=true]>.arrow{transform:rotate(90deg);color:var(--cyan)}
+.module-card{
+  background:linear-gradient(135deg,#102638,#111c30);
+  border:1px solid #28516a;border-radius:16px;
+  padding:22px;text-align:left;display:flex;flex-direction:column;
+  align-items:flex-start;gap:10px;transition:.2s;width:100%;
+}
+.module-card.purple-card{background:linear-gradient(135deg,#211e40,#151e34);border-color:#433b69}
+.module-card:hover,.module-card.selected{
+  transform:translateY(-2px);border-color:var(--cyan);
+  box-shadow:0 6px 22px #36dfed0b;
+}
+.module-card.purple-card:hover,.module-card.purple-card.selected{border-color:var(--violet)}
+.module-card b{font-size:20px}
+.module-card small{color:var(--muted);font-size:13px}
+.module-card .module-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;margin-top:9px;color:var(--cyan);font-weight:650;font-size:13px;
+}
+.purple-card .module-footer{color:var(--violet)}
+.nested{padding:0 0 0 22px;border-left:2px solid #283c56;margin:0 0 0 23px}
+.pdf-row{
+  display:flex;align-items:center;gap:14px;
+  padding:17px;background:#0c1628;border:1px solid var(--border);border-radius:14px;
+}
+.pdf-row .copy{flex:1;min-width:0}
+.pdf-row h4{margin-bottom:5px}
+.filename{font-family:Consolas,monospace;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.pdf-icon{
+  background:#ff859514;color:var(--red);border-radius:11px;
+  width:43px;height:49px;display:grid;place-items:center;
+  font-size:11px;font-weight:800;flex-shrink:0
+}
+.notice{
+  display:flex;gap:12px;align-items:flex-start;
+  border:1px solid #36dfed26;background:#36dfed08;
+  padding:16px 18px;border-radius:13px;color:#b6cce2;font-size:13px;
+}
+.notice svg{color:var(--cyan);margin-top:2px}
+.notice p{color:inherit}
+.notice.warning{background:#ffbf6909;border-color:#ffbf6933;color:#e7c99d}
+.notice.warning svg{color:var(--orange)}
+.notice.danger{background:#ff85950b;border-color:#ff859533;color:#ffb3bd}
+.notice.danger svg{color:var(--red)}
+.source{font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.source svg{width:16px;height:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.tab{
+  background:#101a2e;color:var(--muted);border:1px solid var(--border);
+  border-radius:10px;padding:10px 17px;font-size:14px;font-weight:600;
+}
+.tab:hover{color:var(--text);border-color:#3e5579}
+.tab.active{color:var(--cyan);background:#36dfed10;border-color:#36dfed50}
+.lesson{overflow:hidden}
+.lesson h3{margin:13px 0 10px}
+.lesson p{font-size:14px}
+.lesson ul,.theory-card ul{margin:13px 0 0;padding-left:20px;color:#b6c5dc;font-size:14px}
+.lesson li,.theory-card li{margin:7px 0}
+.lesson li::marker,.theory-card li::marker{color:var(--cyan)}
+.lesson .example{
+  background:#0b1527;padding:13px 15px;border-radius:10px;
+  border-left:3px solid var(--cyan);margin-top:16px;font-size:13px;color:#bcd1e8;
+}
+.lesson .example strong{color:var(--cyan)}
+.lesson .btn{margin-top:15px}
+code,kbd{font-family:Consolas,"Courier New",monospace}
+:not(pre)>code{
+  background:#36dfed0c;color:#84e9f2;padding:2px 5px;
+  border-radius:5px;font-size:.92em;overflow-wrap:anywhere;
+}
+pre{
+  background:#070f1f;border:1px solid #20314b;
+  padding:18px;border-radius:12px;overflow:auto;
+  font:13px/1.8 Consolas,"Courier New",monospace;color:#a7eaf0;
+  margin:13px 0;tab-size:2;
+}
+.table-wrap{overflow:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+th{color:#a4b7d3;background:#0b1527;font-size:12px;font-weight:650}
+th,td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:top}
+td{color:#b7c8df}
+td:first-child{color:var(--text)}
+tr:last-child td{border-bottom:none}
+.search{
+  display:flex;align-items:center;gap:11px;
+  background:#0c1628;border:1px solid var(--border);
+  border-radius:12px;padding:11px 15px;flex:1;min-width:190px;
+}
+.search:focus-within{border-color:var(--cyan)}
+.search svg{color:var(--muted);width:19px;height:19px}
+.search input{background:transparent;border:0;outline:0;color:var(--text);width:100%;min-width:0}
+.search input::placeholder{color:#8396b4}
+.command-group{margin-top:22px}
+.command-group h3{margin-bottom:6px}
+.command-group>p{font-size:13px;margin-bottom:14px}
+.cmd-card{
+  background:var(--panel);border:1px solid var(--border);
+  padding:20px;border-radius:16px;min-width:0;
+}
+.cmd-card h4{font-size:16px}
+.cmd-card p{font-size:14px}
+.cmd-card .copy-btn{flex-shrink:0}
+.cmd-card .explanations{display:grid;gap:8px;margin-top:12px}
+.explain{display:grid;grid-template-columns:minmax(100px,30%) 1fr;gap:12px;font-size:13px;align-items:start}
+.explain span{color:#afc0db}
+.explain code{justify-self:start}
+.cmd-card.danger-card{border-color:#ff859540}
+.cmd-card .notice{margin-top:12px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.theory-card{position:relative;overflow:hidden}
+.theory-card h3{margin:13px 0 9px}
+.theory-card p{font-size:14px}
+.theory-number{font-size:12px;color:var(--muted);font-family:Consolas,monospace}
+.theory-check{
+  padding-top:13px;margin-top:15px;
+  border-top:1px solid var(--border);font-size:13px;color:#b9cbe4;
+}
+.theory-check b{color:var(--cyan)}
+.practice-box{max-width:830px;margin:auto}
+.progress{
+  height:7px;background:#22314b;border-radius:10px;overflow:hidden;margin:17px 0 25px
+}
+.progress span{height:100%;display:block;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .3s}
+.question{font-size:clamp(19px,3vw,24px);margin:16px 0 23px}
+.options{display:grid;gap:11px}
+.option{
+  display:flex;gap:14px;align-items:center;text-align:left;
+  background:#0e192c;border:1px solid #2b3c58;
+  padding:15px;border-radius:13px;min-height:57px;
+}
+.option:not(:disabled):hover{border-color:var(--cyan);background:#36dfed08}
+.option:disabled{opacity:1}
+.option .letter{
+  flex-shrink:0;width:30px;height:30px;display:grid;place-items:center;
+  background:#1b2b46;border-radius:8px;color:#b6c9e4;font-weight:700;font-size:13px;
+}
+.option.correct{background:#43dfaa0c;border-color:#43dfaa80;color:var(--green)}
+.option.wrong{background:#ff85950c;border-color:#ff859580;color:var(--red)}
+.option.correct .letter{background:#43dfaa20;color:var(--green)}
+.option.wrong .letter{background:#ff859520;color:var(--red)}
+.feedback{
+  padding:16px;border-radius:12px;margin-top:18px;
+  background:#43dfaa0b;border:1px solid #43dfaa30;
+}
+.feedback.bad{background:#ff85950b;border-color:#ff85952e}
+.feedback b{color:var(--green)}
+.feedback.bad b{color:var(--red)}
+.feedback p{font-size:14px;margin-top:5px;color:#bbcae0}
+.result{text-align:center;padding:35px 20px}
+.score-circle{
+  margin:12px auto 25px;width:145px;height:145px;
+  border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--cyan) var(--score),#25344f 0);
+}
+.score-circle div{
+  width:125px;height:125px;border-radius:50%;
+  display:grid;place-items:center;background:var(--panel);font-size:33px;font-weight:800;
+}
+.flash{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  width:100%;min-height:320px;border-radius:20px;
+  padding:35px 25px;gap:20px;text-align:center;
+  background:radial-gradient(ellipse at top,#253558,#101b33 72%);
+  border:1px solid #3a5077;transition:.25s;
+}
+.flash:hover{border-color:var(--cyan)}
+.flash.revealed{
+  background:radial-gradient(ellipse at top,#302651,#171d36 72%);
+  border-color:#a78bfa80;
+}
+.flash .flash-text{font-size:clamp(20px,3vw,27px);line-height:1.5;font-weight:650;max-width:640px}
+.flash.revealed .flash-text{font-size:clamp(18px,2.5vw,22px)}
+.flash .hint{color:var(--muted);font-size:13px}
+.footer{
+  margin-top:40px;padding-top:20px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  color:#8195b3;font-size:12px;
+}
+.toast{
+  position:fixed;z-index:100;bottom:25px;right:25px;
+  padding:14px 20px;border:1px solid #43dfaa50;background:#102d2c;
+  border-radius:13px;color:var(--green);box-shadow:var(--shadow);max-width:90vw;
+}
+.backdrop{display:none}
+#printRoot{display:none}
+@media(max-width:1050px){
+  .sidebar{width:218px}
+  .main{margin-left:218px}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:15px;gap:10px}
+  .stat .icon-box{width:38px;height:38px}
+  .stat b{font-size:22px}
+  .pdf-row{flex-wrap:wrap}
+}
+@media(max-width:850px){
+  .sidebar{width:260px;transform:translateX(-105%);transition:transform .25s}
+  body.menu-open .sidebar{transform:translateX(0)}
+  body.menu-open .backdrop{display:block;position:fixed;inset:0;background:#030812aa;z-index:25}
+  .main{margin-left:0}
+  .menu-btn{display:inline-flex!important}
+  .topbar{min-height:62px}
+  .hero-text{max-width:75%}
+}
+@media(max-width:610px){
+  body{font-size:14px}
+  .content{padding:23px 16px 35px}
+  .topbar{padding:0 16px}
+  .breadcrumb .root-name,.breadcrumb>svg,.top-actions>.tag{display:none}
+  .hero{padding:25px 21px;min-height:215px;border-radius:19px}
+  .hero-text{max-width:100%}
+  .hero-art{opacity:.14;width:65%}
+  .hero p{font-size:14px}
+  .stats{gap:8px;margin-bottom:26px}
+  .stat{padding:13px 10px;display:block;border-radius:14px}
+  .stat .icon-box{width:32px;height:32px;margin-bottom:11px;border-radius:9px}
+  .stat .icon-box svg{width:17px}
+  .stat small{font-size:11px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .card,.cmd-card{padding:17px}
+  .choice{padding:16px;gap:12px}
+  .choice .copy b{font-size:16px}
+  .choice .icon-box{width:39px;height:39px}
+  .nested{margin-left:7px;padding-left:12px}
+  .pdf-row{padding:14px;gap:10px}
+  .pdf-row .btn{width:100%}
+  .section-head h2{font-size:21px}
+  .btn{padding:10px 13px;font-size:13px}
+  .tab{padding:9px 13px;font-size:13px}
+  .explain{grid-template-columns:1fr;gap:4px}
+  pre{font-size:12px;padding:13px}
+  .flash{min-height:290px}
+  .toast{right:15px;bottom:15px}
+  .question{font-size:19px}
+  .option{padding:12px}
+  .source{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+@page{size:A4;margin:15mm}
+@media print{
+  :root{color-scheme:light}
+  body{background:white!important;color:#111!important;font:10.5pt/1.45 Arial,sans-serif}
+  body.printing>*:not(#printRoot){display:none!important}
+  body.printing #printRoot{display:block!important}
+  body:not(.printing) .sidebar,
+  body:not(.printing) .topbar,
+  body:not(.printing) .footer,
+  body:not(.printing) button,
+  .toast,.backdrop,.skip{display:none!important}
+  .main{margin:0}
+  .content{padding:0}
+  #printRoot *{color:#172238!important;background:transparent!important;box-shadow:none!important}
+  #printRoot h1{font-size:23pt;margin-bottom:5mm}
+  #printRoot h2{font-size:16pt;border-bottom:2px solid #28445d;padding-bottom:2mm;margin:7mm 0 4mm}
+  #printRoot h3{font-size:13pt;margin:5mm 0 2mm}
+  #printRoot h4{font-size:11pt;margin:0 0 2mm}
+  #printRoot p{margin:1mm 0 3mm}
+  #printRoot .print-item{break-inside:avoid;border:1px solid #c6d0da;border-radius:6px;padding:4mm;margin:3mm 0}
+  #printRoot pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;border:1px solid #c9d3df;padding:3mm;font:9pt/1.4 Consolas,monospace;margin:2mm 0}
+  #printRoot .explain{font-size:9.5pt;grid-template-columns:31% 1fr;gap:3mm;margin:1.5mm 0}
+  #printRoot code{font-family:Consolas,monospace;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  #printRoot .print-warning{border-left:3px solid #444;padding-left:3mm;font-weight:700}
+  #printRoot h2,#printRoot h3{break-after:avoid}
+  #printRoot .print-footer{border-top:1px solid #999;padding-top:3mm;margin-top:6mm;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#mainContent">Aller au contenu</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-logo" viewBox="0 0 24 24">
+<rect x="8" y="2" width="8" height="6" rx="1.5"/>
+<rect x="2" y="16" width="8" height="6" rx="1.5"/>
+<rect x="14" y="16" width="8" height="6" rx="1.5"/>
+<path d="M12 8v4M6 16v-4h12v4"/>
+</symbol>
+<symbol id="i-exam" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C9 2 5 2 2 3v16c3-1 7-1 10 2 3-3 7-3 10-2V3c-3-1-7-1-10 2Zm0 0v16"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 8 4 4-4 4M13 16h5"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0l-1 1H9Z"/></symbol>
+<symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.4 2.6c-1 .5-1.4 1.1-1.4 2.4M12 17h.01"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6ZM17 11h1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.7a2 2 0 0 1 3.4 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.7-3.3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 10 14M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="7" width="15" height="13" rx="2"/><path d="M17 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3M11 12h7M11 16h4"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+  <div class="brand">
+    <div class="logo">
+      <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-logo"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">Infra <span>Lab</span></div>
+      <small>INFRASTRUCTURE DIGITALE</small>
+    </div>
+  </div>
+  <div class="nav-label">Espace de révision</div>
+  <nav class="nav" id="navigation">
+    <button data-page="examens" class="active" aria-current="page"></button>
+    <button data-page="resumes"></button>
+    <button data-page="commandes"></button>
+    <button data-page="theorie"></button>
+    <button data-page="pratique"></button>
+  </nav>
+  <div class="side-spacer"></div>
+  <div class="side-card">
+    <div class="row"><span class="tag violet">ENTRAÎNEMENT</span></div>
+    <p>Meilleur résultat au quiz</p>
+    <strong id="bestScore">Aucun quiz terminé</strong>
+    <div class="progress" style="margin:12px 0 15px"><span id="bestBar" style="width:0%"></span></div>
+    <button class="btn small-btn" data-go="pratique" style="width:100%">S'entraîner</button>
+  </div>
+  <div class="side-status"><span class="dot"></span> Fonctionnement hors ligne</div>
+</aside>
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<div class="main">
+  <header class="topbar">
+    <div class="breadcrumb">
+      <button class="btn icon-only menu-btn" id="menuBtn" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-menu"/></svg>
+      </button>
+      <span class="root-name">Infra Lab</span>
+      <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-arrow"/></svg>
+      <strong id="breadcrumb">Examens</strong>
+    </div>
+    <div class="top-actions">
+      <span class="tag green"><span class="dot"></span> Révision locale</span>
+      <div class="avatar" aria-label="Infrastructure Digitale">ID</div>
+    </div>
+  </header>
+  <main class="content" id="mainContent" tabindex="-1">
+    <section id="page-examens" class="page">
+      <div class="hero">
+        <div class="hero-text">
+          <div class="eyebrow">Infrastructure Digitale</div>
+          <h1>Révise à ton <span class="cyan">rythme.</span></h1>
+          <p>Retrouve tes sujets d'examen, maîtrise les commandes et teste tes connaissances en réseau et systèmes.</p>
+          <div class="row mt">
+            <button class="btn primary" data-go="pratique">Lancer un quiz <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-right"/></svg></button>
+            <button class="btn" data-go="resumes">Voir les résumés</button>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 360 260" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="net" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#36dfed"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+            <radialGradient id="glow">
+              <stop stop-color="#36dfed" stop-opacity=".22"/><stop offset="1" stop-color="#36dfed" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="180" cy="130" r="122" fill="url(#glow)"/>
+          <g stroke="url(#net)" stroke-width="1.5" opacity=".65" stroke-dasharray="5 5">
+            <path d="M180 129 72 64M180 129 294 65M180 129 73 201M180 129 294 202M180 129V28M180 129v105"/>
+            <path d="M72 64 180 28 294 65 294 202 180 234 73 201Z" opacity=".45"/>
+          </g>
+          <g stroke="url(#net)" fill="#132743" stroke-width="1.8">
+            <path d="m180 78 61 34-61 34-61-34Z" fill="#204364"/>
+            <path d="M119 112v35l61 34v-35ZM241 112v35l-61 34v-35Z"/>
+            <path d="m119 130 61 34 61-34"/>
+            <path d="m151 112 29-16 29 16-29 16Z" fill="#36dfed25"/>
+            <path d="M162 112h36m-18-10v20" stroke="#70f4ff"/>
+            <circle cx="72" cy="64" r="20"/>
+            <circle cx="294" cy="65" r="20"/>
+            <circle cx="73" cy="201" r="20"/>
+            <circle cx="294" cy="202" r="20"/>
+            <circle cx="180" cy="28" r="8"/>
+            <circle cx="180" cy="234" r="8"/>
+          </g>
+          <g stroke="#70edf4" stroke-width="1.7">
+            <rect x="61" y="56" width="22" height="13" rx="2"/><path d="M72 69v5m-6 0h12"/>
+            <rect x="62" y="193" width="22" height="13" rx="2"/><path d="M73 206v5m-6 0h12"/>
+          </g>
+          <g stroke="#b8a4ff" stroke-width="1.7">
+            <rect x="283" y="56" width="22" height="7" rx="2"/>
+            <rect x="283" y="66" width="22" height="7" rx="2"/>
+            <path d="M287 59.5h2m-2 10h2"/>
+            <rect x="283" y="193" width="22" height="7" rx="2"/>
+            <rect x="283" y="203" width="22" height="7" rx="2"/>
+            <path d="M287 196.5h2m-2 10h2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="icon-box" data-icon="exam"></div><div><b>05</b><small>Sujets PDF</small></div></div>
+        <div class="stat"><div class="icon-box violet" data-icon="terminal"></div><div><b id="commandCount">—</b><small>Fiches pratiques</small></div></div>
+        <div class="stat"><div class="icon-box green" data-icon="quiz"></div><div><b id="questionCount">—</b><small>Questions</small></div></div>
+      </div>
+      <div class="section-head">
+        <div><h2>Examens</h2><p>Choisis le type d'épreuve, puis ton module.</p></div>
+        <span class="tag">M103 · M104</span>
+      </div>
+      <div class="stack">
+        <button class="choice selected" id="efmChoice" aria-expanded="true" aria-controls="efmPanel">
+          <span class="icon-box" data-icon="exam"></span>
+          <span class="copy"><b>EFM</b><small>Examens de fin de module, dont les EFM régionaux</small></span>
+          <svg class="arrow" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-arrow"/></svg>
+        </button>
+        <div id="efmPanel" class="nested stack">
+          <div class="grid2">
+            <button class="module-card" id="examM103" aria-pressed="false" aria-controls="pdfList">
+              <span class="tag">M103</span>
+              <b>Réseaux informatiques</b>
+              <small>Concevoir un réseau informatique</small>
+              <span class="module-footer">2 sujets PDF <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-right"/></svg></span>
+            </button>
+            <button class="module-card purple-card" id="examM104" aria-pressed="false" aria-controls="pdfList">
+              <span class="tag violet">M104</span>
+              <b>Systèmes d'exploitation</b>
+              <small>Environnements Windows et Linux</small>
+              <span class="module-footer">3 sujets PDF <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-right"/></svg></span>
+            </button>
+          </div>
+          <div id="pdfList" class="stack" aria-live="polite" hidden></div>
+        </div>
+        <button class="choice" id="regionalChoice" aria-expanded="false" aria-controls="regionalPanel">
+          <span class="icon-box violet" data-icon="book"></span>
+          <span class="copy"><b>Régional</b><small>Épreuve régionale finale distincte des EFM</small></span>
+          <svg class="arrow" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-arrow"/></svg>
+        </button>
+        <div class="nested" id="regionalPanel" hidden>
+          <div class="notice">
+            <span data-icon="info"></span>
+            <div><strong>Aucune épreuve distincte vérifiée</strong>
+              <p>Les documents EFMR disponibles sont des examens de fin de module régionaux. Ils sont classés dans EFM, sous M103 ou M104. Aucun examen régional final distinct n'a été vérifié dans ce corpus.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notice mt">
+        <span data-icon="info"></span>
+        <div><strong>Ouverture des PDF locaux</strong>
+          <p>Place les cinq fichiers PDF dans le même dossier que <code>index.html</code>, en conservant exactement leurs noms. Les boutons ouvrent directement ces fichiers. Les autres fonctionnalités restent disponibles sans les PDF.</p>
+        </div>
+      </div>
+      <div class="source mt">
+        <span class="muted">Source externe M103</span>
+        <a href="https://ofppt.info/examen-regional-concevoir-un-reseau-informatique/" target="_blank" rel="noopener noreferrer">OFPPT.info — Concevoir un réseau informatique <svg fill="none" stroke="currentColor" stroke-width="2"><use href="#i-link"/></svg></a>
+        <span class="muted">(Internet requis uniquement à l'ouverture)</span>
+      </div>
+    </section>
+    <section id="page-resumes" class="page" hidden>
+      <div class="page-heading">
+        <div class="eyebrow">Comprendre les notions</div>
+        <h1>Résumés</h1>
+        <p>Les principes essentiels, des exemples concrets et les points à retenir avant de passer à la pratique.</p>
+      </div>
+      <div class="tabs" id="summaryTabs" aria-label="Module des résumés">
+        <button class="tab active" data-summary="M103" aria-pressed="true">M103 · Réseaux</button>
+        <button class="tab" data-summary="M104" aria-pressed="false">M104 · Systèmes</button>
+      </div>
+      <div id="summaryContent"></div>
+    </section>
+    <section id="page-commandes" class="page" hidden>
+      <div class="section-head">
+        <div class="page-heading" style="margin:0">
+          <div class="eyebrow">Travaux pratiques</div>
+          <h1>Commandes</h1>
+          <p>Choisis un module pour retrouver les commandes expliquées.</p>
+        </div>
+        <button class="btn primary" id="printCommands"><span data-icon="print"></span> PDF des commandes</button>
+      </div>
+      <div class="notice warning mb">
+        <span data-icon="alert"></span>
+        <div><strong>Utilise un environnement de laboratoire.</strong>
+        <p>Travaille dans Packet Tracer, une VM ou un dossier de test. Adapte les interfaces, les chemins et les adresses. Les commandes sont affichées à titre pédagogique et ne sont jamais exécutées par cette application.</p></div>
+      </div>
+      <div class="grid2">
+        <button class="module-card selected" id="cmdM103" aria-pressed="true">
+          <span class="tag">M103</span><b>Cisco IOS</b>
+          <small>Switch, routeur, VLAN, routage et vérification</small>
+        </button>
+        <button class="module-card purple-card" id="cmdM104" aria-pressed="false">
+          <span class="tag violet">M104</span><b>Windows et Linux</b>
+          <small>PowerShell, Linux Shell et CMD</small>
+        </button>
+      </div>
+      <div class="tabs" id="environmentTabs" hidden>
+        <button class="tab active" data-env="powershell" aria-pressed="true">PowerShell</button>
+        <button class="tab" data-env="linux" aria-pressed="false">Linux Shell</button>
+        <button class="tab" data-env="cmd" aria-pressed="false">CMD</button>
+      </div>
+      <div class="row mt">
+        <label class="search">
+          <span data-icon="search"></span>
+          <input id="commandSearch" type="search" placeholder="Rechercher une commande…" aria-label="Rechercher dans les commandes de cet environnement">
+        </label>
+        <button class="btn ghost" id="clearSearch">Effacer</button>
+      </div>
+      <div class="row between mt">
+        <span class="tag" id="envLabel">Cisco IOS</span>
+        <span class="small muted" id="searchCount" aria-live="polite"></span>
+      </div>
+      <div id="commandsContent"></div>
+      <p class="small mt">Le bouton PDF imprime toutes les fiches de commandes des deux modules, indépendamment du filtre actif. Choisis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
+    </section>
+    <section id="page-theorie" class="page" hidden>
+      <div class="section-head">
+        <div class="page-heading" style="margin:0">
+          <div class="eyebrow">Analyse des sujets</div>
+          <h1>Théorique</h1>
+          <p>Les thèmes à comprendre dans les épreuves étudiées.</p>
+        </div>
+        <button class="btn primary" id="printTheory"><span data-icon="print"></span> PDF de la théorie</button>
+      </div>
+      <div class="notice mb">
+        <span data-icon="info"></span>
+        <div><strong>Périmètre de l'analyse</strong>
+          <p>Dans les deux sujets M103, VLSM, VLAN, STP, EtherChannel et OSPF figurent aussi dans les exercices pratiques : ce sont des notions à réviser, pas un décompte de questions théoriques. Cette synthèse reprend les thèmes récurrents signalés dans les deux sujets M103 et les trois sujets M104 référencés. Elle ne fournit ni fréquence exacte par question, ni prédiction des prochains examens.</p>
+        </div>
+      </div>
+      <div class="tabs" id="theoryTabs">
+        <button class="tab active" data-theory="M103" aria-pressed="true">M103 · 2 sujets</button>
+        <button class="tab" data-theory="M104" aria-pressed="false">M104 · 3 sujets</button>
+      </div>
+      <div id="theoryContent"></div>
+      <p class="small mt">Le PDF de théorie regroupe les deux modules et indique le périmètre étudié.</p>
+    </section>
+    <section id="page-pratique" class="page" hidden>
+      <div class="page-heading">
+        <div class="eyebrow">Apprentissage actif</div>
+        <h1>Entraînement</h1>
+        <p>Teste tes connaissances, comprends tes erreurs et mémorise les notions essentielles.</p>
+      </div>
+      <div class="tabs" id="practiceTabs">
+        <button class="tab active" data-practice="quiz" aria-pressed="true">Quiz interactif</button>
+        <button class="tab" data-practice="flash" aria-pressed="false">Flashcards</button>
+      </div>
+      <div class="row between mb">
+        <div class="tabs" id="practiceFilters" style="margin:0">
+          <button class="tab active" data-filter="all" aria-pressed="true">Tous</button>
+          <button class="tab" data-filter="M103" aria-pressed="false">M103</button>
+          <button class="tab" data-filter="M104" aria-pressed="false">M104</button>
+        </div>
+        <button class="btn ghost small-btn" id="restartPractice"><span data-icon="refresh"></span> Recommencer</button>
+      </div>
+      <div class="practice-box">
+        <div id="quizArea" class="card"></div>
+        <div id="flashArea" class="card" hidden></div>
+      </div>
+      <div class="notice mt">
+        <span data-icon="info"></span>
+        <p id="storageNote">Les questions sont des exercices de révision originaux. Le meilleur score est conservé localement lorsque le navigateur le permet.</p>
+      </div>
+    </section>
+    <footer class="footer">
+      <span>Infra Lab · Infrastructure Digitale</span>
+      <span>M103 &amp; M104 · Révision hors ligne</span>
+    </footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div id="printRoot"></div>
 <script>
-    const data=[];
-    data.push(['p','DNS','Associe un nom de domaine à une adresse IP.'],['p','DHCP','Attribue automatiquement une configuration IP aux clients.'],['p','HTTP','Transporte des pages web sans chiffrement natif.'],['p','HTTPS','HTTP protégé par TLS, généralement sur le port 443.']);
-    data.push(['p','TCP','Transport fiable, orienté connexion et ordonné.'],['p','UDP','Transport sans connexion, léger et sans garantie de livraison.'],['p','ARP','Résout une adresse IPv4 en adresse MAC sur le réseau local.']);
-    data.push(['c','enable','Passe du mode utilisateur au mode privilégié.'],['c','configure terminal','Entre en mode de configuration globale.'],['c','show ip interface brief','Résume les adresses IP et états des interfaces.']);
-    data.push(['c','show running-config','Affiche la configuration active en mémoire.'],['c','show vlan brief','Liste les VLAN et les ports associés sur un switch.'],['c','copy running-config startup-config','Enregistre la configuration active pour le prochain démarrage.']);
-    data.push(['b','Switch','Relie les équipements dans un LAN et transmet selon les adresses MAC.'],['b','Routeur','Fait circuler les paquets entre réseaux IP.'],['b','Masque de sous-réseau','Sépare la partie réseau de la partie hôte d’une adresse IPv4.']);
-    data.push(['b','VLAN','Segmente logiquement un réseau de couche 2.'],['b','Passerelle par défaut','Relais utilisé pour joindre un autre réseau.'],['b','Modèle OSI','Modèle conceptuel qui organise les communications en sept couches.']);
-    let cat='p',pos=0,good=0,tries=0; const el=id=>document.getElementById(id); const pool=()=>data.filter(x=>x[0]===cat);
-    function renderCard(){let d=pool(); el('count').textContent='FICHE '+(pos+1)+' / '+d.length; el('front').textContent=d[pos][1]; el('back').textContent=d[pos][2]; el('back').hidden=true;}
-    function moveCard(n){pos=(pos+n+pool().length)%pool().length; renderCard();} function reveal(){el('back').hidden=false;}
-    function setCat(c){cat=c; pos=0; good=0; tries=0; document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===c)); renderCard(); newQuiz();}
-    let answer;
-    function newQuiz(){let opts=pool().sort(()=>Math.random()-.5).slice(0,4); answer=opts[0]; el('question').textContent='À quoi correspond : '+answer[1]+' ?'; el('feedback').textContent='Choisis une réponse.'; el('score').textContent=good+' / '+tries; el('choices').replaceChildren(); opts.sort(()=>Math.random()-.5).forEach(addChoice);}
-    function addChoice(item){let b=document.createElement('button'); b.textContent=item[2]; b.onclick=()=>choose(item); el('choices').append(b);}
-    function choose(item){tries++; if(item===answer)good++; el('feedback').textContent=item===answer?'Bien joué !':'Pas tout à fait. '+answer[2]; el('score').textContent=good+' / '+tries; el('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
-    setCat('p');
+"use strict";
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const icon = name => `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${name}"></use></svg>`;
+
+const pages={
+  examens:["Examens","exam"],
+  resumes:["Résumés","book"],
+  commandes:["Commandes","terminal"],
+  theorie:["Théorique","bulb"],
+  pratique:["Entraînement","quiz"]
+};
+
+document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+document.querySelectorAll("[data-page]").forEach(btn=>{
+  const [label,symbol]=pages[btn.dataset.page];
+  btn.innerHTML=icon(symbol)+`<span>${label}</span>`;
+  btn.addEventListener("click",()=>navigate(btn.dataset.page));
+});
+
+function toggleMenu(open){
+  document.body.classList.toggle("menu-open",open);
+  $("menuBtn").setAttribute("aria-expanded",String(open));
+  $("menuBtn").setAttribute("aria-label",open?"Fermer le menu":"Ouvrir le menu");
+  $("menuBtn").innerHTML=icon(open?"close":"menu");
+  if(open) document.querySelector(".nav button.active").focus();
+}
+$("menuBtn").addEventListener("click",()=>toggleMenu(!document.body.classList.contains("menu-open")));
+$("backdrop").addEventListener("click",()=>toggleMenu(false));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&document.body.classList.contains("menu-open")){
+    toggleMenu(false);
+    $("menuBtn").focus();
+  }
+});
+function navigate(page){
+  if(!pages[page])return;
+  document.querySelectorAll(".page").forEach(el=>el.hidden=el.id!=="page-"+page);
+  document.querySelectorAll("[data-page]").forEach(btn=>{
+    const active=btn.dataset.page===page;
+    btn.classList.toggle("active",active);
+    if(active)btn.setAttribute("aria-current","page");
+    else btn.removeAttribute("aria-current");
+  });
+  $("breadcrumb").textContent=pages[page][0];
+  document.title=pages[page][0]+" — Infra Lab";
+  toggleMenu(false);
+  window.scrollTo(0,0);
+  $("mainContent").focus({preventScroll:true});
+}
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-go]");
+  if(btn){
+    if(btn.dataset.commandEnv)selectEnvironment(btn.dataset.commandEnv);
+    navigate(btn.dataset.go);
+  }
+});
+function selectTabs(container,attribute,value){
+  $(container).querySelectorAll("button").forEach(btn=>{
+    const selected=btn.dataset[attribute]===value;
+    btn.classList.toggle("active",selected);
+    btn.setAttribute("aria-pressed",String(selected));
+  });
+}
+let toastTimer;
+function notify(message){
+  clearTimeout(toastTimer);
+  $("toast").textContent=message;
+  $("toast").hidden=false;
+  toastTimer=setTimeout(()=>$("toast").hidden=true,3200);
+}
+
+/* Documents locaux */
+const papers={
+  M103:[
+    {title:"EFM M103 — Sujet 1",file:"EFM 103 (1).pdf",type:"EFM"},
+    {title:"Fès — Sujet M103 V1-2",file:"EFMR_FES_M103_V1-2.pdf",type:"EFM régional"}
+  ],
+  M104:[
+    {title:"Casablanca-Settat · 2025–2026 · V1",file:"EFMR-CASA-SETAT-2025-2026-V1.pdf",type:"EFM régional"},
+    {title:"Casablanca-Settat · 2025–2026 · V2",file:"EFMR-CASA-SETAT-2025-2026-V2.pdf",type:"EFM régional"},
+    {title:"Fès-Meknès · 2022–2023 · V2",file:"EFMR-FES-MEKNAS-2022-2023-V2.pdf",type:"EFM régional"}
+  ]
+};
+function examChoice(which){
+  const efm=which==="efm";
+  const target=efm?$("efmPanel"):$("regionalPanel");
+  const willOpen=target.hidden;
+  $("efmPanel").hidden=!efm||!willOpen;
+  $("regionalPanel").hidden=efm||!willOpen;
+  [["efmChoice","efmPanel"],["regionalChoice","regionalPanel"]].forEach(([b,p])=>{
+    const open=!$(p).hidden;
+    $(b).classList.toggle("selected",open);
+    $(b).setAttribute("aria-expanded",String(open));
+  });
+}
+$("efmChoice").addEventListener("click",()=>examChoice("efm"));
+$("regionalChoice").addEventListener("click",()=>examChoice("regional"));
+function showPapers(module){
+  ["M103","M104"].forEach(m=>{
+    const btn=$("exam"+m);
+    btn.classList.toggle("selected",m===module);
+    btn.setAttribute("aria-pressed",String(m===module));
+  });
+  $("pdfList").hidden=false;
+  $("pdfList").innerHTML=`<div class="row between"><h3>Sujets ${module}</h3><span class="tag neutral">${papers[module].length} fichiers locaux</span></div>`+
+    papers[module].map(p=>`
+      <div class="pdf-row">
+        <div class="pdf-icon" aria-hidden="true">PDF</div>
+        <div class="copy">
+          <span class="tag ${p.type==="EFM"?"":"violet"}">${esc(p.type)}</span>
+          <h4 style="margin-top:7px">${esc(p.title)}</h4>
+          <div class="filename">${esc(p.file)}</div>
+        </div>
+        <a class="btn" href="${esc(p.file)}" target="_blank" rel="noopener" aria-label="Ouvrir ${esc(p.file)} dans un nouvel onglet">Ouvrir ${icon("link")}</a>
+      </div>`).join("");
+}
+$("examM103").addEventListener("click",()=>showPapers("M103"));
+$("examM104").addEventListener("click",()=>showPapers("M104"));
+
+/* Fiches de cours */
+const summaries={
+  M103:[
+    {
+      title:"VLAN — Segmenter un réseau",tag:"Commutation",
+      text:"Un VLAN crée un domaine de diffusion logique sur un switch. Des machines connectées au même équipement peuvent appartenir à des réseaux différents.",
+      points:[
+        "Chaque VLAN est identifié par un numéro.",
+        "On associe généralement un sous-réseau IP distinct à chaque VLAN.",
+        "Deux VLAN différents ont besoin d'un équipement de couche 3 pour communiquer.",
+        "La segmentation limite les diffusions et facilite l'organisation du réseau."
+      ],
+      example:"VLAN 10 : Informatique, 192.168.10.0/26. VLAN 20 : Administration, 192.168.10.64/26."
+    },
+    {
+      title:"Access et trunk",tag:"802.1Q",
+      text:"Le mode d'un port détermine la manière dont il transporte les trames des VLAN.",
+      points:[
+        "Access : transporte normalement un VLAN de données vers un poste.",
+        "Trunk : transporte plusieurs VLAN sur un même lien.",
+        "802.1Q ajoute une étiquette qui identifie le VLAN.",
+        "Le VLAN natif circule normalement sans étiquette sur un trunk Cisco. Il doit être cohérent aux deux extrémités."
+      ],
+      example:"Fa0/1 vers un PC en VLAN 10. Gi0/1 vers un autre switch en trunk autorisant les VLAN 10 et 20."
+    },
+    {
+      title:"Router-on-a-stick",tag:"Inter-VLAN",
+      text:"Une seule interface physique du routeur dessert plusieurs VLAN grâce à des sous-interfaces 802.1Q.",
+      points:[
+        "Configurer le port du switch vers le routeur en trunk.",
+        "Activer l'interface physique du routeur.",
+        "Créer une sous-interface par VLAN et préciser son identifiant 802.1Q.",
+        "Attribuer une adresse IP à chaque sous-interface. Elle devient la passerelle des postes du VLAN."
+      ],
+      example:"G0/0.10 → 192.168.10.1/26. G0/0.20 → 192.168.10.65/26. Le routeur achemine les paquets entre les deux réseaux."
+    },
+    {
+      title:"VLSM — Découper un réseau",tag:"Adressage IPv4",
+      text:"Le VLSM utilise plusieurs longueurs de masque pour adapter chaque sous-réseau au nombre d'hôtes nécessaire.",
+      points:[
+        "Classer les besoins du plus grand au plus petit.",
+        "Choisir le plus petit bloc suffisant pour chaque besoin.",
+        "Sur un LAN IPv4 classique, le nombre d'hôtes utilisables est 2ʰ − 2, où h est le nombre de bits hôtes.",
+        "Respecter l'alignement et éviter tout chevauchement."
+      ],
+      example:"50 hôtes → /26, 62 adresses utilisables. 25 hôtes → /27, 30 utilisables. 12 hôtes → /28, 14 utilisables."
+    },
+    {
+      title:"RIPv2 — Routage IPv4",tag:"Routage dynamique",
+      text:"RIPv2 est un protocole à vecteur de distance. Il sélectionne les routes selon le nombre de sauts.",
+      points:[
+        "15 sauts au maximum. Une métrique de 16 indique une destination inaccessible.",
+        "RIPv2 transporte le masque et prend en charge le VLSM.",
+        "Les mises à jour utilisent UDP 520 et généralement 224.0.0.9.",
+        "Sur Cisco IOS classique, utiliser version 2 et no auto-summary. Les déclarations network correspondent aux réseaux majeurs directement connectés."
+      ],
+      example:"Un routeur connecté à 192.168.10.0/24 et 10.0.0.0/30 peut déclarer network 192.168.10.0 et network 10.0.0.0."
+    },
+    {
+      title:"RIPng — Routage IPv6",tag:"IPv6",
+      text:"RIPng adapte les principes de RIP à IPv6. Il conserve la métrique du nombre de sauts.",
+      points:[
+        "Activer le routage IPv6 avec ipv6 unicast-routing.",
+        "Configurer les adresses IPv6 des interfaces.",
+        "Activer le processus RIPng sur chaque interface concernée.",
+        "RIPng utilise UDP 521 et l'adresse multicast FF02::9."
+      ],
+      example:"Sur G0/0, configurer 2001:DB8:10::1/64 puis ipv6 rip LAB enable. Vérifier les routes avec show ipv6 route."
+    },
+    {
+      title:"STP et EtherChannel",tag:"Redondance",
+      text:"La redondance améliore la disponibilité. Les boucles de couche 2 doivent être contrôlées pour éviter les tempêtes de diffusion.",
+      points:[
+        "STP élit un pont racine selon le Bridge ID le plus faible.",
+        "Il désactive logiquement certains chemins redondants tout en conservant un chemin de secours.",
+        "EtherChannel regroupe plusieurs liens physiques en une interface logique.",
+        "LACP utilise les modes active et passive. Au moins une extrémité doit être active."
+      ],
+      example:"Deux liens compatibles entre deux switches peuvent former Port-channel1. STP traite le regroupement comme un lien logique."
+    },
+    {
+      title:"OSPF et adressage IPv6",tag:"Approfondissement",
+      text:"OSPF est un protocole à état de liens. Il construit une représentation de la topologie et calcule les meilleurs chemins selon leur coût.",
+      points:[
+        "OSPFv2 sert à IPv4. OSPFv3 est notamment utilisé pour IPv6.",
+        "La zone 0 constitue le backbone OSPF dans une architecture multizone.",
+        "Une adresse IPv6 contient 128 bits, représentés en hexadécimal.",
+        "Le double deux-points remplace une seule suite de groupes nuls dans une adresse IPv6."
+      ],
+      example:"2001:0db8:0000:0000:0000:0000:0000:0001 se réduit à 2001:db8::1."
+    }
+  ],
+  M104:[
+    {
+      title:"Rôle d'un système d'exploitation",tag:"Fondamentaux",
+      text:"Le système d'exploitation assure l'interface entre les applications, l'utilisateur et les ressources matérielles.",
+      points:[
+        "Il gère les processus et le temps processeur.",
+        "Il alloue la mémoire et organise les fichiers.",
+        "Il pilote les périphériques grâce aux pilotes.",
+        "Il contrôle les comptes, les autorisations et l'accès aux ressources."
+      ],
+      example:"Windows et Linux sont des systèmes d'exploitation. Le noyau coordonne notamment le processeur, la mémoire et les périphériques."
+    },
+    {
+      title:"MBR et GPT",tag:"Partitionnement",
+      text:"Une table de partitions décrit l'organisation des partitions sur un disque.",
+      points:[
+        "MBR : quatre partitions principales au maximum, ou une partition étendue contenant des partitions logiques.",
+        "MBR : limite classique d'environ 2 Tio avec des secteurs logiques de 512 octets.",
+        "GPT : adapté aux grands disques, avec copies des métadonnées et contrôle d'intégrité.",
+        "Windows prend généralement en charge 128 partitions sur un disque GPT de base. UEFI et GPT sont couramment associés."
+      ],
+      example:"Pour un disque de 4 To avec des secteurs logiques de 512 octets, privilégier GPT afin d'utiliser toute sa capacité."
+    },
+    {
+      title:"Systèmes de fichiers",tag:"Stockage",
+      text:"Un système de fichiers détermine comment les données sont nommées, organisées et enregistrées sur un support.",
+      points:[
+        "FAT12 : ancien format utilisé notamment sur les disquettes.",
+        "FAT32 : bonne compatibilité, taille maximale d'un fichier de 4 Gio moins un octet.",
+        "exFAT : pratique pour les supports amovibles et les fichiers volumineux.",
+        "NTFS : permissions ACL, journalisation et fonctionnalités Windows.",
+        "ext2 : sans journalisation. ext3 : journalisé. ext4 : extents et améliorations de capacité et de performances."
+      ],
+      example:"Pour transporter un fichier de 8 Gio entre des systèmes compatibles, exFAT convient mieux que FAT32."
+    },
+    {
+      title:"Arborescence Linux",tag:"Répertoires",
+      text:"Sous Linux, les répertoires sont organisés à partir de la racine /.",
+      points:[
+        "/home : dossiers personnels des utilisateurs ordinaires.",
+        "/root : dossier personnel du superutilisateur.",
+        "/etc : configuration du système.",
+        "/var : données variables, dont les journaux dans /var/log.",
+        "/tmp : fichiers temporaires. /dev : fichiers représentant les périphériques.",
+        "/usr : grande partie des programmes et bibliothèques du système."
+      ],
+      example:"Le chemin /home/amine/TP/notes.txt est absolu. Le chemin TP/notes.txt est relatif au répertoire courant."
+    },
+    {
+      title:"Utilisateurs et groupes",tag:"Administration",
+      text:"Un utilisateur est identifié par un UID. Un groupe est identifié par un GID et permet de gérer des droits communs.",
+      points:[
+        "/etc/passwd contient les informations des comptes locaux.",
+        "/etc/shadow contient les informations protégées liées aux mots de passe locaux.",
+        "/etc/group contient les groupes locaux.",
+        "Un utilisateur possède un groupe principal et peut appartenir à des groupes supplémentaires.",
+        "Sous Windows, les utilisateurs locaux, groupes et ACL permettent de contrôler les accès."
+      ],
+      example:"Ajouter un utilisateur à un groupe de travail permet de lui attribuer des accès partagés sans modifier chaque fichier individuellement."
+    },
+    {
+      title:"Permissions Linux",tag:"rwx",
+      text:"Les droits sont répartis entre le propriétaire (u), le groupe (g) et les autres utilisateurs (o).",
+      points:[
+        "r = 4 : lire un fichier ou lister les noms d'un répertoire.",
+        "w = 2 : modifier un fichier ou, avec les droits nécessaires, les entrées d'un répertoire.",
+        "x = 1 : exécuter un fichier ou traverser un répertoire.",
+        "Additionner les valeurs séparément pour u, g et o.",
+        "chmod modifie les droits. chown modifie le propriétaire et éventuellement le groupe."
+      ],
+      example:"chmod 750 script.sh donne rwx au propriétaire, r-x au groupe et aucun droit aux autres."
+    },
+    {
+      title:"Processus et services",tag:"Gestion du système",
+      text:"Un processus est une instance d'un programme en exécution. Un service fournit une fonction maintenue par le système, souvent en arrière-plan.",
+      points:[
+        "Un PID identifie un processus pendant son exécution.",
+        "Get-Process et ps permettent d'observer les processus.",
+        "Get-Service et systemctl permettent d'étudier les services.",
+        "Les journaux aident à diagnostiquer les erreurs et les événements."
+      ],
+      example:"Un navigateur peut utiliser plusieurs processus. Un service d'impression peut démarrer automatiquement avec le système."
+    },
+    {
+      title:"Sauvegarde et virtualisation",tag:"Protection des données",
+      text:"Une machine virtuelle simule un environnement informatique isolé. Elle permet de tester une configuration sans modifier directement la machine principale.",
+      points:[
+        "Hyper-V est un hyperviseur Microsoft.",
+        "Un snapshot conserve un état de référence d'une VM selon la solution utilisée.",
+        "Une sauvegarde indépendante protège les données en cas de perte du support d'origine.",
+        "La journalisation d'un système de fichiers facilite la récupération de sa cohérence après un incident."
+      ],
+      example:"Créer un snapshot avant un TP de partitionnement, puis conserver également une sauvegarde indépendante des fichiers importants."
+    }
+  ]
+};
+
+function renderSummaries(module){
+  selectTabs("summaryTabs","summary",module);
+  const cards=summaries[module].map((s,i)=>`
+    <article class="card lesson">
+      <div class="row between"><span class="tag ${module==="M104"?"violet":""}">${esc(s.tag)}</span>
+      <span class="theory-number">${String(i+1).padStart(2,"0")}</span></div>
+      <h3>${esc(s.title)}</h3>
+      <p>${esc(s.text)}</p>
+      <ul>${s.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="example"><strong>Exemple</strong><br>${esc(s.example)}</div>
+    </article>`).join("");
+  const table=module==="M103"?`
+    <article class="card mt lesson">
+      <h3>Tableau de mémorisation IPv4</h3>
+      <p>Valeurs pour les sous-réseaux IPv4 classiques avec adresse réseau et diffusion réservées.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Préfixe</th><th>Masque</th><th>Adresses</th><th>Hôtes utilisables</th></tr></thead>
+        <tbody>${[
+          [24,"255.255.255.0",256,254],[25,"255.255.255.128",128,126],
+          [26,"255.255.255.192",64,62],[27,"255.255.255.224",32,30],
+          [28,"255.255.255.240",16,14],[29,"255.255.255.248",8,6],
+          [30,"255.255.255.252",4,2]
+        ].map(r=>`<tr><td>/${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</tbody>
+      </table></div>
+    </article>`:`
+    <article class="card mt lesson">
+      <h3>Tableau des permissions Linux</h3>
+      <p>Chaque chiffre correspond aux droits d'une catégorie d'utilisateurs.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Valeur</th><th>Notation</th><th>Droits</th></tr></thead>
+        <tbody>${["Aucun","Exécution","Écriture","Écriture et exécution","Lecture","Lecture et exécution","Lecture et écriture","Tous les droits"].map((t,i)=>`<tr><td>${i}</td><td><code>${i&4?"r":"-"}${i&2?"w":"-"}${i&1?"x":"-"}</code></td><td>${t}</td></tr>`).join("")}</tbody>
+      </table></div>
+      <pre><code>-rwxr-x---  →  750
+-rw-r-----  →  640
+drwxr-xr-x  →  755</code></pre>
+      <p>Le premier caractère indique le type d'objet. <code>d</code> désigne un répertoire et <code>-</code> un fichier ordinaire.</p>
+    </article>`;
+  $("summaryContent").innerHTML=`<div class="grid2">${cards}</div>${table}
+    <div class="row mt"><button class="btn primary" data-go="commandes" data-command-env="${module==="M103"?"cisco":"linux"}">${icon("terminal")} Voir les commandes</button>
+    <button class="btn" data-go="pratique">${icon("quiz")} S'entraîner</button></div>`;
+}
+$("summaryTabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-summary]");
+  if(b)renderSummaries(b.dataset.summary);
+});
+renderSummaries("M103");
+
+/* Référence de commandes */
+const environments={
+  cisco:{module:"M103",name:"Cisco IOS",intro:"Exemples pour Packet Tracer et IOS classique. Les noms des interfaces varient selon le modèle. Chaque bloc commence dans le mode indiqué."},
+  powershell:{module:"M104",name:"PowerShell",intro:"Exemples pour Windows PowerShell. Les commandes de gestion des comptes locaux nécessitent le module Microsoft.PowerShell.LocalAccounts et des droits adaptés."},
+  linux:{module:"M104",name:"Linux Shell",intro:"Exemples Bash sous Linux. Utilise un compte de laboratoire et le dossier ~/InfraLab. Les commandes sudo demandent des privilèges d'administration."},
+  cmd:{module:"M104",name:"CMD",intro:"Commandes de l'invite de commandes Windows. Les exemples utilisent un dossier de test dans le profil de l'utilisateur."}
+};
+const commands=[];
+function add(env,group,title,context,code,explanations,warning="",risk=""){
+  commands.push({id:commands.length,env,group,title,context,code,explanations,warning,risk});
+}
+
+add("cisco","01 · Prise en main","Accéder aux modes de configuration",
+"Depuis le mode utilisateur du switch, passer en mode privilégié puis nommer l'équipement.",
+`enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+end`,
+[
+["enable","Passe du mode utilisateur (>) au mode privilégié (#)."],
+["configure terminal","Ouvre la configuration globale (config)#."],
+["hostname SW1","Modifie le nom de l'équipement."],
+["no ip domain-lookup","Désactive la recherche DNS automatique des commandes mal saisies."],
+["end","Revient au mode privilégié."]
+]);
+
+add("cisco","01 · Prise en main","Consulter et sauvegarder",
+"Depuis le mode privilégié, vérifier la configuration avant de la conserver.",
+`show running-config
+show startup-config
+copy running-config startup-config`,
+[
+["show running-config","Affiche la configuration active en mémoire."],
+["show startup-config","Affiche la configuration de démarrage enregistrée."],
+["copy running-config startup-config","Enregistre la configuration active pour le prochain redémarrage."]
+],"La sauvegarde remplace la configuration de démarrage existante. Vérifie d'abord les changements dans le laboratoire.","caution");
+
+add("cisco","02 · VLAN et commutation","Créer les VLAN",
+"Sur SW1, depuis le mode privilégié, créer deux VLAN de données.",
+`configure terminal
+vlan 10
+name Informatique
+exit
+vlan 20
+name Administration
+exit
+end
+show vlan brief`,
+[
+["vlan 10","Crée le VLAN 10 ou ouvre sa configuration."],
+["name Informatique","Attribue un nom au VLAN."],
+["exit","Remonte d'un niveau de configuration."],
+["show vlan brief","Liste les VLAN et leurs ports access associés."]
+]);
+
+add("cisco","02 · VLAN et commutation","Configurer les ports access",
+"Sur SW1, connecter le PC1 sur Fa0/1 en VLAN 10 et le PC2 sur Fa0/2 en VLAN 20.",
+`configure terminal
+interface fastEthernet 0/1
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface fastEthernet 0/2
+switchport mode access
+switchport access vlan 20
+no shutdown
+end
+show vlan brief`,
+[
+["interface fastEthernet 0/1","Sélectionne l'interface du premier poste."],
+["switchport mode access","Force le mode access."],
+["switchport access vlan 10","Affecte le port au VLAN 10."],
+["no shutdown","Active administrativement l'interface."]
+]);
+
+add("cisco","02 · VLAN et commutation","Configurer un trunk 802.1Q",
+"Sur un switch de laboratoire, Gi0/1 relie un routeur ou un second switch. Les VLAN 10 et 20 doivent exister sur les switches concernés.",
+`configure terminal
+interface gigabitEthernet 0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+no shutdown
+end
+show interfaces trunk`,
+[
+["switchport mode trunk","Configure le lien pour transporter plusieurs VLAN."],
+["switchport trunk allowed vlan 10,20","Définit précisément la liste des VLAN autorisés."],
+["show interfaces trunk","Affiche les trunks actifs, leur VLAN natif et les VLAN autorisés."]
+],"Cette liste remplace les VLAN autorisés précédemment. Sur un lien existant, une erreur peut couper la connectivité.","caution");
+
+add("cisco","02 · VLAN et commutation","Router-on-a-stick",
+"Sur R1, G0/0 est reliée au trunk de SW1. Les réseaux sont 192.168.10.0/26 et 192.168.10.64/26.",
+`configure terminal
+interface gigabitEthernet 0/0
+no shutdown
+exit
+interface gigabitEthernet 0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.192
+exit
+interface gigabitEthernet 0/0.20
+encapsulation dot1Q 20
+ip address 192.168.10.65 255.255.255.192
+end
+show ip interface brief`,
+[
+["interface g0/0.10","Crée une sous-interface logique."],
+["encapsulation dot1Q 10","Associe la sous-interface au VLAN 10."],
+["ip address","Configure la passerelle IPv4 du VLAN."],
+["show ip interface brief","Vérifie les adresses et les états des interfaces."]
+]);
+
+add("cisco","02 · VLAN et commutation","Vérifier STP et EtherChannel",
+"Depuis le mode privilégié d'un switch, examiner la redondance et les regroupements de liens.",
+`show spanning-tree
+show spanning-tree vlan 10
+show etherchannel summary
+show interfaces status
+show mac address-table`,
+[
+["show spanning-tree","Affiche le pont racine, les rôles et états des ports."],
+["show spanning-tree vlan 10","Limite l'affichage au VLAN 10."],
+["show etherchannel summary","Présente les interfaces agrégées et leur état."],
+["show interfaces status","Résume les états et modes des ports selon le modèle."],
+["show mac address-table","Affiche les adresses MAC apprises par le switch."]
+]);
+
+add("cisco","02 · VLAN et commutation","Créer un EtherChannel LACP",
+"TP indépendant sur deux switches compatibles. Relier Fa0/3 et Fa0/4 aux mêmes ports de l'autre switch et appliquer une configuration cohérente aux deux extrémités.",
+`configure terminal
+interface range fastEthernet 0/3 - 4
+switchport mode trunk
+channel-group 1 mode active
+exit
+interface port-channel 1
+switchport mode trunk
+end
+show etherchannel summary`,
+[
+["interface range","Sélectionne plusieurs interfaces."],
+["channel-group 1 mode active","Lance la négociation LACP pour le groupe 1."],
+["interface port-channel 1","Sélectionne le lien logique agrégé."],
+["show etherchannel summary","Vérifie que les ports participent effectivement au groupe."]
+],"Vérifie la compatibilité des ports, les VLAN et les trunks aux deux extrémités avant d'activer les liens.","caution");
+
+add("cisco","03 · Routage","Configurer une liaison IPv4",
+"Sur R1, G0/1 rejoint R2 sur le réseau WAN 10.0.0.0/30. R2 utilise 10.0.0.2/30.",
+`configure terminal
+interface gigabitEthernet 0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+end
+show ip interface brief
+ping 10.0.0.2`,
+[
+["ip address","Attribue une adresse IPv4 et son masque."],
+["no shutdown","Active l'interface."],
+["ping 10.0.0.2","Teste la communication avec le routeur voisin."]
+]);
+
+add("cisco","03 · Routage","Configurer RIPv2",
+"Sur R1, le réseau local appartient à 192.168.10.0/24 et la liaison WAN à 10.0.0.0/30. Configurer également RIP sur R2 avec ses propres réseaux.",
+`configure terminal
+router rip
+version 2
+no auto-summary
+network 192.168.10.0
+network 10.0.0.0
+end
+show ip protocols
+show ip route rip`,
+[
+["router rip","Ouvre le processus RIP."],
+["version 2","Active RIPv2, qui transporte les masques."],
+["no auto-summary","Désactive le résumé automatique aux limites des réseaux majeurs."],
+["network","Active RIP sur les interfaces correspondant au réseau majeur indiqué."],
+["show ip protocols","Contrôle les paramètres du protocole."],
+["show ip route rip","Affiche les routes apprises par RIP, marquées R."]
+]);
+
+add("cisco","03 · Routage","Configurer RIPng en IPv6",
+"TP IPv6 indépendant sur R1. G0/0 dessert le LAN et G0/1 rejoint R2. Activer également RIPng sur les interfaces correspondantes de R2.",
+`configure terminal
+ipv6 unicast-routing
+ipv6 router rip LAB
+exit
+interface gigabitEthernet 0/0
+ipv6 address 2001:DB8:10::1/64
+ipv6 rip LAB enable
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ipv6 address 2001:DB8:12::1/64
+ipv6 rip LAB enable
+no shutdown
+end
+show ipv6 interface brief
+show ipv6 route
+show ipv6 rip`,
+[
+["ipv6 unicast-routing","Autorise le transfert des paquets IPv6."],
+["ipv6 router rip LAB","Crée le processus RIPng nommé LAB."],
+["ipv6 address","Configure une adresse IPv6 et sa longueur de préfixe."],
+["ipv6 rip LAB enable","Active RIPng sur cette interface."],
+["show ipv6 route","Affiche les routes IPv6, dont les routes RIPng apprises."],
+["show ipv6 rip","Montre les informations du processus RIPng si IOS le prend en charge."]
+]);
+
+add("cisco","03 · Routage","Configurer OSPFv2",
+"TP séparé de RIPv2. R1 annonce son LAN 192.168.10.0/26 et son WAN 10.0.0.0/30 dans la zone 0.",
+`configure terminal
+router ospf 1
+router-id 1.1.1.1
+network 192.168.10.0 0.0.0.63 area 0
+network 10.0.0.0 0.0.0.3 area 0
+end
+show ip ospf neighbor
+show ip route ospf`,
+[
+["router ospf 1","Crée un processus OSPF local numéroté 1."],
+["router-id 1.1.1.1","Attribue un identifiant unique au routeur."],
+["network … area 0","Sélectionne les interfaces avec un masque générique et les associe à la zone 0."],
+["0.0.0.63","Masque générique correspondant à un masque /26."],
+["show ip ospf neighbor","Vérifie le voisinage OSPF."],
+["show ip route ospf","Affiche les routes OSPF apprises."]
+]);
+
+add("cisco","04 · Diagnostic","Contrôler la connectivité",
+"Depuis le mode privilégié du routeur, vérifier le trajet vers un poste distant de ton laboratoire.",
+`show ip interface brief
+show ip route
+show arp
+ping 192.168.10.66
+traceroute 192.168.10.66`,
+[
+["show ip route","Affiche la table de routage IPv4."],
+["show arp","Affiche les associations IPv4 et MAC connues localement."],
+["ping","Teste les réponses ICMP de la destination."],
+["traceroute","Identifie les sauts visibles sur le chemin de destination."]
+]);
+
+add("powershell","01 · Découverte","Trouver une commande et son aide",
+"Dans PowerShell, rechercher les cmdlets disponibles et étudier leur syntaxe.",
+`Get-Command
+Get-Command -Noun Service
+Get-Help Get-Service
+Get-Help Get-ChildItem -Examples`,
+[
+["Get-Command","Liste les commandes disponibles dans la session."],
+["-Noun Service","Filtre les cmdlets selon leur nom d'objet."],
+["Get-Help","Affiche l'aide locale disponible."],
+["-Examples","Demande les exemples présents dans l'aide installée."]
+]);
+
+add("powershell","02 · Services et processus","Examiner les services",
+"Consulter les services Windows sans modifier leur état.",
+`Get-Service
+Get-Service -Name Spooler
+Get-Service | Where-Object { $_.Status -eq 'Running' }`,
+[
+["Get-Service","Liste les services et leur état."],
+["-Name Spooler","Recherche le service du spouleur d'impression, s'il est installé."],
+["|","Transmet les objets à la commande suivante."],
+["Where-Object","Conserve ici les services en cours d'exécution."]
+]);
+
+add("powershell","02 · Services et processus","Observer les processus",
+"Afficher les processus, puis les cinq qui ont accumulé le plus de temps processeur.",
+`Get-Process
+Get-Process | Sort-Object CPU -Descending |
+    Select-Object -First 5 Name, Id, CPU`,
+[
+["Get-Process","Liste les processus et leurs ressources."],
+["Sort-Object CPU -Descending","Trie selon le temps processeur cumulé décroissant."],
+["Select-Object","Sélectionne les cinq premiers objets et les propriétés utiles."]
+]);
+
+add("powershell","03 · Fichiers et répertoires","Créer un espace de travail",
+"Créer un répertoire InfraLab dans le profil Windows, puis un fichier vide s'il n'existe pas.",
+`$lab = Join-Path $HOME 'InfraLab'
+New-Item -Path $lab -ItemType Directory -Force
+Set-Location $lab
+if (-not (Test-Path '.\\notes.txt')) {
+    New-Item -Path '.\\notes.txt' -ItemType File
+}
+Get-ChildItem -Force`,
+[
+["Join-Path","Construit un chemin à partir du profil utilisateur."],
+["New-Item","Crée un répertoire ou un fichier selon -ItemType."],
+["Set-Location","Change le répertoire courant."],
+["Test-Path","Vérifie l'existence d'un chemin avant la création."],
+["Get-ChildItem -Force","Liste les éléments, y compris les éléments cachés accessibles."]
+]);
+
+add("powershell","03 · Fichiers et répertoires","Lire, copier et rechercher",
+"Depuis le dossier InfraLab créé précédemment, ajouter une ligne et rechercher le mot réseau.",
+`Add-Content -Path .\\notes.txt -Value 'Révision réseau'
+Get-Content .\\notes.txt
+Copy-Item .\\notes.txt .\\copie.txt -Confirm
+Select-String -Path .\\notes.txt -Pattern 'réseau'
+Get-ChildItem -Filter *.txt`,
+[
+["Add-Content","Ajoute du texte à la fin du fichier."],
+["Get-Content","Lit le contenu du fichier."],
+["Copy-Item -Confirm","Demande confirmation avant la copie."],
+["Select-String","Recherche un motif dans du texte."],
+["-Filter *.txt","Limite l'affichage aux fichiers correspondant au motif."]
+],"La copie peut remplacer un fichier de destination existant. Vérifie le chemin avant de confirmer.","caution");
+
+add("powershell","04 · Comptes locaux","Consulter les utilisateurs et les groupes",
+"Sur une VM Windows, consulter les comptes locaux et les groupes existants.",
+`Get-LocalUser
+Get-LocalGroup
+Get-LocalUser | Select-Object Name, Enabled, LastLogon`,
+[
+["Get-LocalUser","Liste les comptes locaux de la machine."],
+["Get-LocalGroup","Liste les groupes locaux."],
+["Select-Object","Affiche uniquement le nom, l'état et la dernière ouverture de session."]
+]);
+
+add("powershell","04 · Comptes locaux","Créer un utilisateur et un groupe",
+"Dans une console PowerShell administrateur d'une VM Windows, créer des objets de laboratoire qui n'existent pas encore.",
+`$motDePasse = Read-Host 'Mot de passe du compte de test' -AsSecureString
+New-LocalUser -Name 'stagiaire_lab' -Password $motDePasse
+New-LocalGroup -Name 'InfraLab_TP'
+$compte = Get-LocalUser -Name 'stagiaire_lab'
+Add-LocalGroupMember -Group 'InfraLab_TP' -Member $compte
+Get-LocalGroupMember -Group 'InfraLab_TP'`,
+[
+["Read-Host -AsSecureString","Saisit le mot de passe sans l'afficher en clair."],
+["New-LocalUser","Crée le compte local de test."],
+["New-LocalGroup","Crée un groupe local ordinaire."],
+["Add-LocalGroupMember","Ajoute l'utilisateur au groupe de laboratoire."],
+["Get-LocalGroupMember","Vérifie l'appartenance au groupe."]
+],"Cette opération modifie les comptes locaux. Utilise exclusivement une VM de TP et un mot de passe réservé au laboratoire.","caution");
+
+add("powershell","05 · Opérations sensibles","Prévisualiser une suppression",
+"Dans le dossier InfraLab, vérifier l'effet d'une suppression avant toute décision.",
+`Remove-Item -LiteralPath .\\copie.txt -WhatIf
+Remove-Item -LiteralPath .\\copie.txt -Confirm`,
+[
+["-LiteralPath","Cible exactement le fichier indiqué."],
+["-WhatIf","Simule l'opération sans supprimer le fichier."],
+["-Confirm","Demande confirmation. Répondre oui déclenche la suppression réelle."]
+],"DESTRUCTIF — La seconde commande supprime réellement le fichier après confirmation. Utilise uniquement une copie jetable de laboratoire.","danger");
+
+add("linux","01 · Navigation","Se déplacer et lister",
+"Dans un terminal Bash, préparer un dossier de laboratoire personnel.",
+`pwd
+mkdir -p ~/InfraLab/TP
+cd ~/InfraLab/TP
+ls
+ls -lah
+cd ..
+pwd`,
+[
+["pwd","Affiche le chemin du répertoire courant."],
+["mkdir -p","Crée le répertoire et les parents manquants."],
+["cd","Change de répertoire."],
+["ls -lah","Affiche les détails, les éléments cachés et les tailles lisibles."],
+["cd ..","Remonte au répertoire parent."]
+]);
+
+add("linux","02 · Gestion de fichiers","Créer, copier et déplacer",
+"Créer un fichier de notes dans le dossier TP. Les options interactives demandent confirmation avant un éventuel remplacement.",
+`mkdir -p ~/InfraLab/TP
+cd ~/InfraLab/TP
+touch notes.txt
+printf '%s\\n' 'Linux réseau' >> notes.txt
+cp -iv notes.txt copie.txt
+mv -iv copie.txt sauvegarde.txt
+cat notes.txt`,
+[
+["touch","Crée un fichier vide s'il est absent ou actualise ses dates."],
+["printf … >>","Ajoute une ligne au fichier sans effacer son contenu."],
+["cp -iv","Copie avec confirmation avant remplacement et affiche l'action."],
+["mv -iv","Déplace ou renomme avec confirmation avant remplacement."],
+["cat","Affiche le contenu du fichier."]
+],"Une copie ou un déplacement peut écraser un fichier existant si tu confirmes le remplacement.","caution");
+
+add("linux","02 · Gestion de fichiers","Rechercher avec grep et find",
+"Rechercher du contenu et des fichiers dans le dossier de TP.",
+`cd ~/InfraLab/TP
+grep -in 'linux' notes.txt
+grep -rni -- 'réseau' .
+find . -type f -name '*.txt'
+find . -type d`,
+[
+["grep -in","Ignore la casse et affiche les numéros de ligne."],
+["grep -rni","Recherche récursivement dans les fichiers."],
+["find .","Parcourt l'arborescence depuis le répertoire courant."],
+["-type f","Limite la recherche aux fichiers ordinaires."],
+["-name '*.txt'","Filtre les noms se terminant par .txt."],
+["-type d","Recherche les répertoires."]
+]);
+
+add("linux","03 · Permissions","Modifier les droits avec chmod",
+"Dans le dossier de laboratoire, créer un script de test et régler ses autorisations.",
+`cd ~/InfraLab/TP
+touch script.sh
+ls -l script.sh
+chmod 750 script.sh
+ls -l script.sh
+chmod u+x script.sh
+chmod g-w script.sh`,
+[
+["ls -l","Affiche notamment les droits, le propriétaire et le groupe."],
+["chmod 750","Propriétaire rwx, groupe r-x, autres ---."],
+["chmod u+x","Ajoute le droit d'exécution au propriétaire."],
+["chmod g-w","Retire le droit d'écriture au groupe."]
+],"Une modification incorrecte des droits peut empêcher l'accès au fichier. Limite les essais au dossier de test.","caution");
+
+add("linux","03 · Permissions","Examiner l'identité et le propriétaire",
+"Vérifier les informations du compte courant et le propriétaire du fichier du TP.",
+`whoami
+id
+groups
+ls -l ~/InfraLab/TP/notes.txt
+stat ~/InfraLab/TP/notes.txt`,
+[
+["whoami","Affiche le nom de l'utilisateur effectif."],
+["id","Affiche notamment l'UID, le GID et les groupes."],
+["groups","Liste les groupes de l'utilisateur."],
+["stat","Affiche les métadonnées détaillées du fichier."]
+]);
+
+add("linux","04 · Comptes et groupes","Créer un compte de laboratoire",
+"Dans une VM Linux disposant de sudo, créer un groupe et un compte de test inexistants.",
+`sudo groupadd infralab
+sudo useradd -m -s /bin/bash stagiaire_lab
+sudo passwd stagiaire_lab
+sudo usermod -aG infralab stagiaire_lab
+id stagiaire_lab
+getent group infralab`,
+[
+["groupadd","Crée un groupe local."],
+["useradd -m","Crée le compte et son dossier personnel."],
+["-s /bin/bash","Définit le shell de connexion."],
+["passwd","Définit le mot de passe du compte."],
+["usermod -aG","Ajoute un groupe supplémentaire en conservant les autres."],
+["getent group","Consulte les informations du groupe."]
+],"Ces commandes modifient le système. Utilise une VM de laboratoire. Sans -a, l'option -G peut remplacer les groupes supplémentaires existants.","caution");
+
+add("linux","04 · Comptes et groupes","Modifier le groupe d'un fichier",
+"Après avoir créé le groupe infralab, attribuer au fichier de test ce groupe tout en conservant son propriétaire.",
+`cd ~/InfraLab/TP
+sudo chown :infralab notes.txt
+chmod 640 notes.txt
+ls -l notes.txt`,
+[
+["chown :infralab","Modifie uniquement le groupe propriétaire."],
+["chmod 640","Accorde rw- au propriétaire, r-- au groupe et aucun droit aux autres."],
+["ls -l","Contrôle les nouveaux attributs."]
+],"Les répertoires parents doivent aussi autoriser la traversée pour que le groupe puisse accéder au fichier.","caution");
+
+add("linux","05 · Archivage","Compresser et extraire avec tar",
+"Créer une archive du dossier TP, vérifier son contenu et l'extraire dans un nouveau répertoire temporaire.",
+`cd ~/InfraLab
+archive=$(mktemp ./tp-XXXXXX.tar.gz)
+tar -czvf "$archive" TP
+tar -tzf "$archive"
+destination=$(mktemp -d ./restauration-XXXXXX)
+tar -xzvf "$archive" -C "$destination"`,
+[
+["mktemp","Crée un nom de fichier temporaire unique."],
+["tar -czvf","Crée une archive compressée gzip en affichant les fichiers traités."],
+["tar -tzf","Liste le contenu de l'archive sans l'extraire."],
+["mktemp -d","Crée un répertoire vide unique."],
+["tar -xzvf","Extrait une archive gzip."],
+["-C","Choisit le répertoire d'extraction."]
+],"Extrais uniquement des archives de confiance dans un répertoire vide afin d'éviter les remplacements imprévus.","caution");
+
+add("linux","06 · Diagnostic","Observer le système",
+"Lire les informations de stockage, de mémoire, de processus et de réseau.",
+`df -h
+du -sh ~/InfraLab
+free -h
+ps aux
+ip addr show
+ip route
+ping -c 4 127.0.0.1`,
+[
+["df -h","Affiche l'espace disponible sur les systèmes de fichiers."],
+["du -sh","Estime la taille totale du dossier."],
+["free -h","Affiche l'utilisation de la mémoire."],
+["ps aux","Liste les processus avec différents indicateurs."],
+["ip addr show","Affiche les adresses des interfaces réseau."],
+["ip route","Affiche les routes IPv4."],
+["ping -c 4","Envoie quatre requêtes ICMP à l'adresse de boucle locale."]
+]);
+
+add("linux","07 · Opérations sensibles","Supprimer un fichier de test",
+"Créer un fichier temporaire unique, puis demander confirmation avant sa suppression.",
+`mkdir -p ~/InfraLab/TP
+fichier=$(mktemp ~/InfraLab/TP/jetable-XXXXXX)
+ls -l -- "$fichier"
+rm -i -- "$fichier"`,
+[
+["mktemp","Crée un nouveau fichier jetable de laboratoire."],
+["ls -l","Permet de vérifier précisément le fichier ciblé."],
+["rm -i","Demande confirmation avant de supprimer le fichier."],
+["--","Marque la fin des options de la commande."]
+],"DESTRUCTIF — rm supprime le fichier après confirmation, généralement sans passer par une corbeille. Ne remplace jamais le chemin par un dossier important.","danger");
+
+add("cmd","01 · Navigation","Créer et parcourir un dossier",
+"Depuis l'invite de commandes Windows, créer un espace de TP personnel.",
+`mkdir "%USERPROFILE%\\InfraLab"
+cd /d "%USERPROFILE%\\InfraLab"
+dir
+dir /a
+cd ..
+cd`,
+[
+["mkdir","Crée un répertoire. Un message est normal s'il existe déjà."],
+["cd /d","Change le lecteur et le répertoire courant."],
+["dir","Liste les fichiers et les répertoires."],
+["dir /a","Inclut les éléments cachés et système."],
+["cd ..","Remonte au dossier parent."],
+["cd","Affiche le chemin courant."]
+]);
+
+add("cmd","02 · Fichiers","Écrire, lire et copier",
+"Dans le répertoire de TP créé précédemment, préparer un fichier texte.",
+`cd /d "%USERPROFILE%\\InfraLab"
+echo Revision Windows>> notes.txt
+type notes.txt
+copy /-Y notes.txt copie.txt
+findstr /i "windows" notes.txt
+dir *.txt`,
+[
+["echo … >>","Ajoute une ligne au fichier texte."],
+["type","Affiche le contenu d'un fichier."],
+["copy /-Y","Copie avec demande de confirmation avant remplacement."],
+["findstr /i","Recherche du texte sans distinguer les majuscules des minuscules."],
+["dir *.txt","Affiche les fichiers texte du dossier."]
+],"Confirmer le remplacement d'une destination existante peut effacer son ancien contenu.","caution");
+
+add("cmd","03 · Réseau","Consulter la configuration IP",
+"Observer les interfaces et la table de routage du poste Windows.",
+`ipconfig
+ipconfig /all
+route print
+arp -a
+hostname`,
+[
+["ipconfig","Affiche les principaux paramètres IPv4 et IPv6."],
+["ipconfig /all","Affiche notamment les adresses MAC, DNS et les informations DHCP."],
+["route print","Affiche la table de routage."],
+["arp -a","Affiche les associations IPv4 et MAC présentes dans le cache ARP."],
+["hostname","Affiche le nom de la machine."]
+]);
+
+add("cmd","03 · Réseau","Tester la communication",
+"Commencer par la boucle locale, puis tester la passerelle et un poste de ton réseau de laboratoire. Adapte les deux dernières adresses.",
+`ping 127.0.0.1
+ping -n 4 192.168.10.1
+ping -n 4 192.168.10.66
+tracert -d 192.168.10.66`,
+[
+["ping 127.0.0.1","Teste la pile IPv4 locale."],
+["ping -n 4","Envoie quatre requêtes ICMP."],
+["192.168.10.1","Exemple de passerelle du VLAN 10."],
+["tracert -d","Affiche les sauts vers la destination sans résolution DNS."]
+],"L'absence de réponse ICMP peut aussi provenir d'un filtrage. Vérifie l'adressage, les routes et les pare-feu du laboratoire.");
+
+add("cmd","04 · Informations système","Consulter le poste et les comptes",
+"Afficher les informations du poste et des utilisateurs locaux sans les modifier.",
+`systeminfo
+whoami
+net user
+net localgroup
+tasklist`,
+[
+["systeminfo","Affiche les caractéristiques du système Windows."],
+["whoami","Affiche l'identité de la session."],
+["net user","Liste les comptes utilisateurs locaux sur un poste autonome."],
+["net localgroup","Liste les groupes locaux."],
+["tasklist","Présente les processus en cours et leurs PID."]
+]);
+
+add("cmd","05 · Opérations sensibles","Supprimer une copie de laboratoire",
+"Depuis le dossier InfraLab, vérifier puis supprimer uniquement la copie jetable créée dans le TP.",
+`cd /d "%USERPROFILE%\\InfraLab"
+dir copie.txt
+del /p copie.txt`,
+[
+["dir copie.txt","Vérifie le nom du fichier ciblé."],
+["del /p","Demande confirmation avant la suppression."]
+],"DESTRUCTIF — Après confirmation, del supprime généralement le fichier sans le placer dans la corbeille.","danger");
+
+$("commandCount").textContent=String(commands.length).padStart(2,"0");
+
+let currentEnv="cisco";
+let lastM104="powershell";
+function selectEnvironment(env){
+  if(!environments[env])return;
+  currentEnv=env;
+  const cisco=env==="cisco";
+  if(!cisco)lastM104=env;
+  $("environmentTabs").hidden=cisco;
+  $("cmdM103").classList.toggle("selected",cisco);
+  $("cmdM104").classList.toggle("selected",!cisco);
+  $("cmdM103").setAttribute("aria-pressed",String(cisco));
+  $("cmdM104").setAttribute("aria-pressed",String(!cisco));
+  selectTabs("environmentTabs","env",lastM104);
+  $("commandSearch").value="";
+  renderCommands();
+}
+function normalise(s){
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+function explanationHTML(c){
+  return `<div class="explanations">${c.explanations.map(([name,desc])=>
+    `<div class="explain"><code>${esc(name)}</code><span>${esc(desc)}</span></div>`).join("")}</div>`;
+}
+function commandHTML(c){
+  const danger=c.risk==="danger";
+  return `<article class="cmd-card ${danger?"danger-card":""}">
+    <div class="row between">
+      <h4>${esc(c.title)}</h4>
+      ${danger?'<span class="tag red">DESTRUCTIF</span>':c.risk==="caution"?'<span class="tag orange">PRÉCAUTION</span>':""}
+      <button class="btn small-btn copy-btn" data-copy="${c.id}" aria-label="Copier les commandes de la fiche ${esc(c.title)}">${icon("copy")} Copier</button>
+    </div>
+    <p style="margin-top:9px">${esc(c.context)}</p>
+    <pre><code>${esc(c.code)}</code></pre>
+    ${explanationHTML(c)}
+    ${c.warning?`<div class="notice ${danger?"danger":c.risk==="caution"?"warning":""}">${icon(c.risk?"alert":"info")}<span>${esc(c.warning)}</span></div>`:""}
+  </article>`;
+}
+function renderCommands(){
+  const query=normalise($("commandSearch").value.trim());
+  const env=environments[currentEnv];
+  const filtered=commands.filter(c=>c.env===currentEnv&&normalise([c.title,c.group,c.context,c.code,c.explanations.flat().join(" ")].join(" ")).includes(query));
+  $("envLabel").textContent=env.module+" · "+env.name;
+  $("searchCount").textContent=filtered.length+" fiche"+(filtered.length!==1?"s":"");
+  let html=`<p class="small mt">${esc(env.intro)}</p>`;
+  let group="";
+  filtered.forEach(c=>{
+    if(group!==c.group){
+      if(group)html+="</div></div>";
+      group=c.group;
+      html+=`<div class="command-group"><h3>${esc(group)}</h3><div class="stack" style="margin-top:15px">`;
+    }
+    html+=commandHTML(c);
+  });
+  if(group)html+="</div></div>";
+  if(!filtered.length)html+=`<div class="card empty mt">Aucune commande trouvée dans ${esc(env.name)}. Essaie un autre terme ou change d'environnement.</div>`;
+  $("commandsContent").innerHTML=html;
+}
+$("cmdM103").addEventListener("click",()=>selectEnvironment("cisco"));
+$("cmdM104").addEventListener("click",()=>selectEnvironment(lastM104));
+$("environmentTabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-env]");
+  if(b)selectEnvironment(b.dataset.env);
+});
+$("commandSearch").addEventListener("input",renderCommands);
+$("clearSearch").addEventListener("click",()=>{
+  $("commandSearch").value="";
+  renderCommands();
+  $("commandSearch").focus();
+});
+async function copyText(text,button){
+  let success=false;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      success=true;
+    }
+  }catch(e){}
+  if(!success){
+    const area=document.createElement("textarea");
+    area.value=text;
+    area.setAttribute("readonly","");
+    area.style.cssText="position:fixed;left:-9999px;top:0;";
+    document.body.appendChild(area);
+    area.select();
+    try{success=document.execCommand("copy");}catch(e){}
+    area.remove();
+  }
+  if(success){
+    notify("Commandes copiées.");
+    button.innerHTML=icon("check")+" Copié";
+    setTimeout(()=>{button.innerHTML=icon("copy")+" Copier";},1800);
+    button.focus({preventScroll:true});
+  }else{
+    const code=button.closest(".cmd-card").querySelector("code");
+    const selection=window.getSelection();
+    const range=document.createRange();
+    range.selectNodeContents(code);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    notify("Texte sélectionné. Utilise Ctrl+C ou la commande Copier.");
+  }
+}
+$("commandsContent").addEventListener("click",e=>{
+  const b=e.target.closest("[data-copy]");
+  if(b)copyText(commands[Number(b.dataset.copy)].code,b);
+});
+renderCommands();
+
+/* Thèmes récurrents du corpus */
+const theory={
+  M103:[
+    {
+      title:"Rôles des équipements et protocoles",
+      text:"Un switch de couche 2 commute les trames selon les adresses MAC. Un routeur achemine les paquets entre réseaux IP. Un point d'accès relie les clients sans fil au réseau.",
+      focus:"Distinguer ARP (association IPv4/MAC), DHCP (configuration IP), DNS (résolution de noms) et ICMP (messages de contrôle et diagnostic)."
+    },
+    {
+      title:"Adressage IPv6",
+      text:"Une adresse IPv6 comprend 128 bits. Les zéros initiaux de chaque groupe peuvent être supprimés. Une seule suite de groupes nuls peut être remplacée par ::.",
+      focus:"Reconnaître une adresse link-local FE80::/10, une adresse multicast FF00::/8 et l'adresse de boucle locale ::1."
+    },
+    {
+      title:"VLSM et sous-réseaux",
+      text:"Le VLSM attribue des blocs de tailles différentes selon les besoins. Pour chaque réseau, on détermine le préfixe, le masque, la première et la dernière adresse utilisable et la diffusion.",
+      focus:"Savoir découper un /24 en /26, /27, /28 ou /30 et vérifier l'absence de chevauchement."
+    },
+    {
+      title:"STP et redondance",
+      text:"Les chemins redondants augmentent la disponibilité, mais peuvent créer des boucles Ethernet. STP élit un pont racine et maintient une topologie logique sans boucle.",
+      focus:"Expliquer le Bridge ID, le root bridge, le root port, le port désigné et le rôle d'un chemin bloqué."
+    },
+    {
+      title:"EtherChannel",
+      text:"EtherChannel agrège plusieurs liens physiques compatibles en un seul lien logique. Il permet une répartition de charge entre les flux et améliore la tolérance aux pannes.",
+      focus:"Distinguer LACP active/passive, PAgP desirable/auto et le mode statique on. Deux extrémités LACP passives ne lancent pas la négociation."
+    },
+    {
+      title:"VLAN et trunks",
+      text:"Un VLAN sépare logiquement les domaines de diffusion. Un port access dessert habituellement un seul VLAN de données, tandis qu'un trunk 802.1Q transporte plusieurs VLAN.",
+      focus:"Savoir choisir le mode du port, expliquer le VLAN natif et décrire le routage inter-VLAN par sous-interfaces."
+    },
+    {
+      title:"OSPF",
+      text:"OSPF est un protocole de routage à état de liens. Les routeurs échangent des informations de topologie et utilisent l'algorithme SPF pour calculer les routes de coût minimal.",
+      focus:"Connaître le Router ID, les voisins, le coût, les zones et le rôle de la zone backbone 0."
+    }
+  ],
+  M104:[
+    {
+      title:"Partitionnement MBR et GPT",
+      text:"MBR utilise une structure historique avec quatre entrées de partitions principales et une limite classique d'environ 2 Tio pour des secteurs de 512 octets. GPT prend en charge des disques plus grands et maintient des métadonnées redondantes.",
+      focus:"Comparer la capacité, le nombre de partitions, la résilience des métadonnées et l'association habituelle de GPT avec UEFI."
+    },
+    {
+      title:"Systèmes de fichiers",
+      text:"FAT32 privilégie la compatibilité avec une taille maximale de fichier inférieure à 4 Gio. NTFS propose les ACL et la journalisation. Les systèmes ext2, ext3 et ext4 sont associés à Linux.",
+      focus:"Choisir un système de fichiers selon la taille des données, la compatibilité, les droits et la journalisation."
+    },
+    {
+      title:"Utilisateurs, groupes et autorisations",
+      text:"Les comptes identifient les utilisateurs. Les groupes facilitent l'attribution collective de permissions. Les ACL Windows décrivent les autorisations accordées ou refusées sur une ressource.",
+      focus:"Distinguer utilisateur standard et administrateur, groupe et compte, propriétaire et bénéficiaire d'une autorisation. Appliquer le principe du moindre privilège."
+    },
+    {
+      title:"Arborescence Linux",
+      text:"Le système de fichiers Linux commence à /. Le répertoire /home contient les dossiers personnels ordinaires, /etc la configuration, /var les données variables, /tmp les fichiers temporaires et /root le dossier du superutilisateur.",
+      focus:"Identifier le rôle des répertoires et distinguer chemin absolu, chemin relatif, répertoire courant et parent."
+    },
+    {
+      title:"Permissions Linux",
+      text:"Les droits rwx s'appliquent au propriétaire, au groupe et aux autres. Les valeurs 4, 2 et 1 permettent d'écrire les permissions en notation octale.",
+      focus:"Convertir rwxr-x--- en 750, lire une sortie ls -l et expliquer la différence entre les droits sur un fichier et sur un répertoire."
+    }
+  ]
+};
+function renderTheory(module){
+  selectTabs("theoryTabs","theory",module);
+  $("theoryContent").innerHTML=`
+    <div class="card mb">
+      <div class="row between"><h3>Corpus ${module}</h3><span class="tag neutral">${papers[module].length} sujets référencés</span></div>
+      <div class="stack" style="gap:8px;margin-top:13px">${papers[module].map(p=>`<div class="filename">${esc(p.file)}</div>`).join("")}</div>
+    </div>
+    <div class="grid2">${theory[module].map((t,i)=>`
+      <article class="card theory-card">
+        <div class="row between">
+          <span class="tag ${module==="M104"?"violet":""}">${module}</span>
+          <span class="theory-number">THÈME ${String(i+1).padStart(2,"0")}</span>
+        </div>
+        <h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
+        <div class="theory-check"><b>À savoir expliquer</b><br>${esc(t.focus)}</div>
+      </article>`).join("")}</div>`;
+}
+$("theoryTabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-theory]");
+  if(b)renderTheory(b.dataset.theory);
+});
+renderTheory("M103");
+
+/* Impression séparée */
+let previousTitle="";
+function printArea(kind){
+  const isCommands=kind==="commands";
+  const heading=isCommands?"Fiches de commandes":"Révision théorique";
+  previousTitle=document.title;
+  document.title=isCommands?"Infra_Lab_Commandes":"Infra_Lab_Theorie";
+  let html=`<h1>Infra Lab — ${heading}</h1><p>Infrastructure Digitale · M103 et M104</p>`;
+  if(isCommands){
+    html+=`<p class="print-warning">Travaux pratiques uniquement dans un environnement de laboratoire. Les opérations destructives sont signalées. Adapter les chemins, adresses et interfaces avant toute exécution.</p>`;
+    Object.entries(environments).forEach(([key,env])=>{
+      html+=`<h2>${env.module} — ${esc(env.name)}</h2><p>${esc(env.intro)}</p>`;
+      let group="";
+      commands.filter(c=>c.env===key).forEach(c=>{
+        if(group!==c.group){group=c.group;html+=`<h3>${esc(group)}</h3>`;}
+        html+=`<article class="print-item"><h4>${esc(c.title)}</h4>
+          <p>${esc(c.context)}</p>
+          <pre><code>${esc(c.code)}</code></pre>
+          ${explanationHTML(c)}
+          ${c.warning?`<p class="print-warning">${esc(c.warning)}</p>`:""}
+          </article>`;
+      });
+    });
+  }else{
+    html+=`<p class="print-warning">Périmètre limité aux deux sujets M103 et aux trois sujets M104 référencés. VLSM, VLAN, STP, EtherChannel et OSPF figurent aussi dans les exercices pratiques M103. Les thèmes sont un support de révision et ne constituent aucune prédiction.</p>`;
+    ["M103","M104"].forEach(module=>{
+      html+=`<h2>${module} — ${module==="M103"?"Réseaux informatiques":"Systèmes d'exploitation"}</h2>
+        <p><strong>Sujets du corpus</strong></p>
+        <ul>${papers[module].map(p=>`<li>${esc(p.file)} (${esc(p.type)})</li>`).join("")}</ul>`;
+      theory[module].forEach((t,i)=>{
+        html+=`<article class="print-item"><h4>${i+1}. ${esc(t.title)}</h4><p>${esc(t.text)}</p>
+          <p><strong>À savoir expliquer</strong><br>${esc(t.focus)}</p></article>`;
+      });
+    });
+  }
+  html+=`<div class="print-footer">Infra Lab · Révision Infrastructure Digitale · ${heading}</div>`;
+  $("printRoot").innerHTML=html;
+  document.body.classList.add("printing");
+  try{window.print();}catch(e){cleanupPrint();notify("Impression indisponible dans ce navigateur.");}
+}
+function cleanupPrint(){
+  if(!document.body.classList.contains("printing"))return;
+  document.body.classList.remove("printing");
+  document.title=previousTitle;
+  $("printRoot").innerHTML="";
+}
+window.addEventListener("afterprint",cleanupPrint);
+window.addEventListener("focus",()=>{
+  if(document.body.classList.contains("printing")){
+    setTimeout(()=>{
+      if(!window.matchMedia("print").matches)cleanupPrint();
+    },600);
+  }
+});
+$("printCommands").addEventListener("click",()=>printArea("commands"));
+$("printTheory").addEventListener("click",()=>printArea("theory"));
+
+/* Quiz local */
+const questions=[
+  ["M103","Quel équipement achemine les paquets entre deux réseaux IP ?",["Un hub","Un routeur","Un répéteur","Un câble Ethernet"],1,"Le routeur travaille à la couche 3 et utilise sa table de routage pour sélectionner le prochain saut."],
+  ["M103","Quel est le rôle principal d'un VLAN ?",["Augmenter la mémoire du switch","Attribuer automatiquement une adresse IP","Séparer les domaines de diffusion","Remplacer le DNS"],2,"Un VLAN segmente logiquement le réseau de couche 2 et délimite les diffusions."],
+  ["M103","Quel mode de port convient généralement à un PC appartenant au VLAN 10 ?",["Access","Trunk","Routed","Passive"],0,"Le port access transporte normalement les trames d'un seul VLAN de données vers le poste."],
+  ["M103","Quel standard identifie les VLAN sur un trunk Ethernet ?",["802.11","802.3ad","802.1X","802.1Q"],3,"IEEE 802.1Q définit le marquage des trames Ethernet avec un identifiant de VLAN."],
+  ["M103","Combien d'hôtes utilisables offre un sous-réseau IPv4 classique /26 ?",["64","62","30","126"],1,"Il reste 6 bits hôtes. 2⁶ − 2 donne 62 adresses utilisables."],
+  ["M103","Quelle est l'adresse de diffusion de 192.168.10.64/26 ?",["192.168.10.63","192.168.10.126","192.168.10.127","192.168.10.255"],2,"Le bloc contient 64 adresses, de .64 à .127. La dernière est l'adresse de diffusion."],
+  ["M103","Quelle commande Cisco ouvre le mode de configuration globale depuis le mode privilégié ?",["configure terminal","enable","show running-config","exit"],0,"configure terminal ouvre le mode (config)#. enable sert à accéder au mode privilégié."],
+  ["M103","Quel protocole empêche les boucles Ethernet de couche 2 ?",["RIP","DHCP","DNS","STP"],3,"Spanning Tree maintient une topologie logique sans boucle en gérant les chemins redondants."],
+  ["M103","Quels modes LACP peuvent négocier ensemble un EtherChannel ?",["Passive et passive","Active et passive","Auto et auto","Access et trunk"],1,"En LACP, au moins une extrémité doit être active. Active/active fonctionne également."],
+  ["M103","Quelle est la métrique maximale encore utilisable avec RIPv2 ?",["16 sauts","255 sauts","15 sauts","10 sauts"],2,"RIP considère une métrique de 16 comme inaccessible. Le maximum utilisable est donc 15."],
+  ["M103","Quelle commande active le routage IPv6 sur un routeur Cisco ?",["ipv6 unicast-routing","ip routing ospf","ipv6 enable rip all","router ipv6"],0,"La commande globale ipv6 unicast-routing autorise l'acheminement des paquets IPv6."],
+  ["M103","Comment active-t-on RIPng nommé LAB sur une interface IOS ?",["network LAB","router rip version 6","ip rip LAB","ipv6 rip LAB enable"],3,"RIPng est activé individuellement sur les interfaces concernées avec ipv6 rip LAB enable."],
+  ["M103","Quelle est la taille d'une adresse IPv6 ?",["32 bits","128 bits","64 bits","256 bits"],1,"IPv6 utilise 128 bits, habituellement représentés par huit groupes hexadécimaux."],
+  ["M103","Quelle est la zone backbone d'OSPF ?",["Zone 1","Zone 255","Zone 0","Zone 10"],2,"La zone 0 assure le rôle de backbone dans une architecture OSPF multizone."],
+  ["M103","Quel protocole fournit automatiquement une configuration IP à un client ?",["DHCP","ARP","STP","ICMP"],0,"DHCP peut attribuer une adresse IP, un masque, une passerelle et des serveurs DNS."],
+  ["M103","Quelle commande permet de consulter les trunks actifs sur un switch Cisco ?",["show ip route","show arp","show startup-config vlan","show interfaces trunk"],3,"show interfaces trunk affiche les interfaces en trunk et leurs paramètres VLAN."],
+  ["M104","Quelle table de partitions privilégier pour un disque de 4 To avec des secteurs logiques de 512 octets ?",["FAT32","GPT","MBR","ext4"],1,"GPT prend en charge les grands disques. La limite MBR classique est d'environ 2 Tio avec ces secteurs."],
+  ["M104","Quelle est la taille maximale d'un fichier sur FAT32 ?",["2 Gio","16 Gio","4 Gio moins un octet","Aucune limite"],2,"FAT32 utilise une taille de fichier codée sur 32 bits, soit 4 294 967 295 octets au maximum."],
+  ["M104","Quel système de fichiers Windows prend en charge les ACL et la journalisation ?",["NTFS","FAT12","FAT32","ext2"],0,"NTFS intègre des listes de contrôle d'accès et la journalisation des métadonnées."],
+  ["M104","Quel répertoire Linux contient principalement les fichiers de configuration système ?",["/home","/dev","/tmp","/etc"],3,"Le répertoire /etc centralise de nombreux fichiers de configuration du système et des services."],
+  ["M104","Que représente chmod 750 script.sh ?",["rwxrwxrwx","rwxr-x---","rw-r-----","r-xr-xr-x"],1,"7 vaut rwx, 5 vaut r-x et 0 retire tous les droits aux autres."],
+  ["M104","Quelle valeur numérique représente la lecture et l'écriture sans exécution ?",["3","5","6","7"],2,"La lecture vaut 4 et l'écriture 2. Leur somme vaut 6, soit rw-."],
+  ["M104","Quelle commande Linux recherche un motif dans un fichier texte ?",["grep","mkdir","chmod","tar"],0,"grep affiche les lignes correspondant à un motif. L'option -i ignore la casse."],
+  ["M104","Quelle commande permet de rechercher récursivement les fichiers .txt depuis le dossier courant ?",["ls -l","grep .txt","cd *.txt","find . -type f -name '*.txt'"],3,"find parcourt l'arborescence. -type f sélectionne les fichiers et -name filtre leurs noms."],
+  ["M104","Quelle cmdlet PowerShell affiche les services Windows ?",["Get-Process","Get-Service","Get-ChildItem","Get-Command"],1,"Get-Service affiche les services et leur état actuel."],
+  ["M104","Quelle cmdlet PowerShell permet de créer un dossier ?",["Get-Help","Get-LocalUser","New-Item -ItemType Directory","Get-Content"],2,"New-Item crée un nouvel élément. L'option -ItemType Directory indique un répertoire."],
+  ["M104","Quelle commande CMD affiche notamment les serveurs DNS configurés ?",["ipconfig /all","dir /a","ping /dns","cd /d"],0,"ipconfig /all fournit les paramètres réseau détaillés des interfaces Windows."],
+  ["M104","Quel est le dossier personnel du superutilisateur Linux ?",["/","/home","/etc/root","/root"],3,"/root est le dossier personnel du compte root. / désigne la racine de l'arborescence."],
+  ["M104","Quelle option de usermod ajoute un groupe supplémentaire sans supprimer les autres ?",["-G","-aG","-d","-s"],1,"L'option -a ajoute le groupe à la liste existante utilisée avec -G."],
+  ["M104","Quelle commande affiche l'aide d'une cmdlet PowerShell ?",["Get-Process","Get-Item","Get-Help","Get-LocalGroup"],2,"Get-Help suivi du nom d'une cmdlet affiche l'aide disponible localement."],
+  ["M104","Que fait la commande tar -czvf archive.tar.gz TP ?",["Crée une archive gzip du dossier TP","Supprime le dossier TP","Extrait une archive","Modifie les permissions du dossier"],0,"-c crée l'archive, -z utilise gzip, -v affiche les éléments et -f indique le fichier d'archive."],
+  ["M104","Quel droit Linux permet de traverser un répertoire ?",["r","w","Aucun droit","x"],3,"Le droit x autorise la traversée du répertoire. Le droit r sert à en lister les noms."]
+];
+$("questionCount").textContent=questions.length;
+
+const flashcards=[
+  ["M103","Qu'est-ce qu'un VLAN ?","Un domaine de diffusion logique permettant de segmenter un réseau de couche 2."],
+  ["M103","Access ou trunk ?","Access dessert généralement un VLAN de données. Trunk transporte plusieurs VLAN avec 802.1Q."],
+  ["M103","Qu'est-ce que le router-on-a-stick ?","Le routage entre VLAN par plusieurs sous-interfaces 802.1Q sur une seule interface physique du routeur."],
+  ["M103","Combien d'hôtes dans un /27 classique ?","30 hôtes utilisables. Le bloc contient 32 adresses, dont l'adresse réseau et celle de diffusion."],
+  ["M103","Quel est le masque d'un /26 ?","255.255.255.192. La taille du bloc est de 64 adresses."],
+  ["M103","Que signifie VLSM ?","Variable Length Subnet Mask. On adapte les longueurs de préfixe aux besoins de chaque sous-réseau."],
+  ["M103","Quelle est la métrique de RIP ?","Le nombre de sauts. 15 est le maximum utilisable et 16 signifie inaccessible."],
+  ["M103","RIPv2 ou RIPng ?","RIPv2 pour IPv4 utilise UDP 520. RIPng pour IPv6 utilise UDP 521."],
+  ["M103","Pourquoi utiliser no auto-summary ?","Pour désactiver le résumé automatique de RIPv2 aux limites des réseaux majeurs."],
+  ["M103","Quel est le rôle de STP ?","Éviter les boucles de couche 2 tout en conservant des chemins physiques redondants."],
+  ["M103","Comment STP choisit-il le root bridge ?","Le switch dont le Bridge ID est le plus faible devient le pont racine."],
+  ["M103","Qu'est-ce qu'EtherChannel ?","Un regroupement de plusieurs liens physiques compatibles en une interface logique."],
+  ["M103","Quel est le principe d'OSPF ?","Un protocole à état de liens qui utilise SPF pour calculer les chemins de coût minimal."],
+  ["M103","Quelle est l'adresse de boucle locale IPv6 ?","::1. Elle joue un rôle comparable à 127.0.0.1 en IPv4."],
+  ["M103","Quelle commande affiche la table de routage IPv4 ?","show ip route en mode privilégié Cisco IOS."],
+  ["M103","Que fait DNS ?","Il résout notamment les noms de domaine en adresses IP."],
+  ["M104","Qu'est-ce qu'un système d'exploitation ?","Le logiciel qui gère le matériel, les processus, la mémoire, les fichiers et les accès des utilisateurs."],
+  ["M104","Quelle différence entre MBR et GPT ?","MBR présente des limites historiques de taille et de partitions. GPT prend en charge de plus grands disques et des métadonnées redondantes."],
+  ["M104","Quelle limite retenir pour FAT32 ?","Un fichier ne peut pas dépasser 4 Gio moins un octet."],
+  ["M104","Qu'est-ce que la journalisation ?","Un mécanisme qui enregistre certaines opérations pour faciliter le rétablissement de la cohérence après un incident."],
+  ["M104","À quoi sert /etc ?","À stocker une grande partie de la configuration système et des services Linux."],
+  ["M104","Que contient /var/log ?","Les fichiers journaux de nombreux services et composants du système."],
+  ["M104","Quelles sont les valeurs de rwx ?","r = 4, w = 2, x = 1. Les trois droits ensemble donnent 7."],
+  ["M104","Traduire chmod 640.","Propriétaire rw-, groupe r--, autres ---. Le propriétaire peut lire et écrire."],
+  ["M104","Quelle différence entre chmod et chown ?","chmod modifie les permissions. chown modifie le propriétaire et éventuellement le groupe."],
+  ["M104","Que fait mkdir -p ?","Crée un répertoire et ses parents manquants, sans erreur si le répertoire existe déjà."],
+  ["M104","Que fait grep -in ?","Recherche un motif sans tenir compte de la casse et affiche les numéros de ligne."],
+  ["M104","Get-Process ou Get-Service ?","Get-Process liste les processus. Get-Service présente les services Windows et leur état."],
+  ["M104","Comment lister les utilisateurs locaux sous PowerShell ?","Get-LocalUser, sur une installation Windows disposant du module LocalAccounts."],
+  ["M104","Quelle différence entre dir et cd sous CMD ?","dir liste le contenu. cd change le répertoire courant ou affiche son chemin sans argument."],
+  ["M104","Qu'est-ce qu'un snapshot ?","Un état de référence d'une machine virtuelle qui facilite le retour en arrière. Une sauvegarde indépendante reste nécessaire."],
+  ["M104","Comment simuler une suppression PowerShell ?","Utiliser le paramètre -WhatIf avec une cmdlet compatible, par exemple Remove-Item -WhatIf."]
+];
+
+let best=null;
+let storageAvailable=false;
+try{
+  const testKey="infraLab_storage_test";
+  localStorage.setItem(testKey,"1");
+  localStorage.removeItem(testKey);
+  storageAvailable=true;
+  const raw=localStorage.getItem("infraLab_best_v1");
+  if(raw!==null){
+    const parsed=JSON.parse(raw);
+    if(parsed&&Number.isInteger(parsed.score)&&Number.isInteger(parsed.total)&&parsed.total>0&&parsed.score>=0&&parsed.score<=parsed.total)best=parsed;
+  }
+}catch(e){
+  storageAvailable=false;
+}
+if(!storageAvailable){
+  $("storageNote").textContent="Les exercices sont originaux et fonctionnent hors ligne. Ce navigateur limite le stockage local. Le meilleur score est conservé pendant la session.";
+}
+function showBest(){
+  if(!best)return;
+  const percent=Math.round(best.score/best.total*100);
+  $("bestScore").textContent=`${best.score}/${best.total} · ${percent} %`;
+  $("bestBar").style.width=percent+"%";
+}
+showBest();
+
+function shuffle(items){
+  const result=items.slice();
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+}
+let practiceMode="quiz";
+let practiceFilter="all";
+let quiz={pool:[],index:0,score:0,answered:false,errors:[],finished:false};
+let flash={pool:[],index:0,revealed:false};
+
+function startQuiz(pool){
+  const items=pool||questions.filter(q=>practiceFilter==="all"||q[0]===practiceFilter);
+  quiz={pool:shuffle(items),index:0,score:0,answered:false,errors:[],finished:false,review:Boolean(pool)};
+  renderQuiz();
+}
+function renderQuiz(){
+  if(quiz.index>=quiz.pool.length){
+    finishQuiz();
+    return;
+  }
+  const q=quiz.pool[quiz.index];
+  const number=quiz.index+1;
+  const total=quiz.pool.length;
+  $("quizArea").innerHTML=`
+    <div class="row between">
+      <span class="tag ${q[0]==="M104"?"violet":""}">${q[0]}${quiz.review?" · Correction":""}</span>
+      <span class="small muted">Question ${number} / ${total}</span>
+      <span class="tag green">Score ${quiz.score} / ${total}</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progression du quiz" aria-valuenow="${quiz.index}" aria-valuemin="0" aria-valuemax="${total}"><span style="width:${quiz.index/total*100}%"></span></div>
+    <h2 class="question" id="questionHeading" tabindex="-1">${esc(q[1])}</h2>
+    <div class="options" role="group" aria-labelledby="questionHeading">
+      ${q[2].map((answer,i)=>`<button class="option" data-answer="${i}"><span class="letter">${"ABCD"[i]}</span><span>${esc(answer)}</span></button>`).join("")}
+    </div>
+    <div id="feedback" role="status" aria-live="polite"></div>
+    <div class="row between mt">
+      <span class="small muted" id="answerHint">Choisis une réponse.</span>
+      <button class="btn primary" id="nextQuestion" disabled>${number===total?"Voir le résultat":"Question suivante"} ${icon("right")}</button>
+    </div>`;
+  $("nextQuestion").addEventListener("click",()=>{
+    if(!quiz.answered)return;
+    quiz.index++;
+    quiz.answered=false;
+    renderQuiz();
+    const heading=$("questionHeading")||$("resultHeading");
+    if(heading)heading.focus({preventScroll:true});
+  });
+}
+function answerQuestion(index){
+  if(quiz.answered||quiz.finished)return;
+  quiz.answered=true;
+  const q=quiz.pool[quiz.index];
+  const correct=index===q[3];
+  if(correct)quiz.score++;
+  else quiz.errors.push(q);
+  $("quizArea").querySelectorAll("[data-answer]").forEach(btn=>{
+    const i=Number(btn.dataset.answer);
+    btn.disabled=true;
+    if(i===q[3]){
+      btn.classList.add("correct");
+      btn.setAttribute("aria-label",q[2][i]+" — Bonne réponse");
+    }else if(i===index){
+      btn.classList.add("wrong");
+      btn.setAttribute("aria-label",q[2][i]+" — Réponse incorrecte");
+    }
+  });
+  $("feedback").innerHTML=`<div class="feedback ${correct?"":"bad"}"><b>${correct?"Bonne réponse !":"Réponse incorrecte"}</b>
+    ${correct?"":`<p>Réponse attendue : <strong>${esc(q[2][q[3]])}</strong></p>`}
+    <p>${esc(q[4])}</p></div>`;
+  $("quizArea").querySelector(".tag.green").textContent=`Score ${quiz.score} / ${quiz.pool.length}`;
+  const bar=$("quizArea").querySelector(".progress");
+  bar.setAttribute("aria-valuenow",quiz.index+1);
+  bar.querySelector("span").style.width=(quiz.index+1)/quiz.pool.length*100+"%";
+  $("answerHint").textContent=correct?"Continue comme ça.":"Lis la correction avant de continuer.";
+  $("nextQuestion").disabled=false;
+  $("nextQuestion").focus({preventScroll:true});
+}
+$("quizArea").addEventListener("click",e=>{
+  const b=e.target.closest("[data-answer]");
+  if(b)answerQuestion(Number(b.dataset.answer));
+});
+function finishQuiz(){
+  if(quiz.finished)return;
+  quiz.finished=true;
+  const total=quiz.pool.length;
+  const percent=Math.round(quiz.score/total*100);
+  if(!quiz.review&&(!best||quiz.score/total>best.score/best.total||
+    (quiz.score/total===best.score/best.total&&total>best.total))){
+    best={score:quiz.score,total};
+    showBest();
+    if(storageAvailable){
+      try{localStorage.setItem("infraLab_best_v1",JSON.stringify(best));}catch(e){}
+    }
+  }
+  $("quizArea").innerHTML=`<div class="result">
+    <div class="score-circle" style="--score:${percent}%"><div>${percent} %</div></div>
+    <h2 id="resultHeading" tabindex="-1">${percent===100?"Excellent, sans faute !":percent>=75?"Très bon travail !":percent>=50?"Continue ta progression !":"Reprends les notions essentielles."}</h2>
+    <p style="margin-top:12px">${quiz.score} bonne${quiz.score!==1?"s":""} réponse${quiz.score!==1?"s":""} sur ${total}.</p>
+    <div class="row mt" style="justify-content:center">
+      <button class="btn primary" id="quizAgain">${icon("refresh")} Nouveau quiz</button>
+      ${quiz.errors.length?`<button class="btn" id="reviewErrors">Revoir mes ${quiz.errors.length} erreur${quiz.errors.length>1?"s":""}</button>`:""}
+    </div>
+    </div>
+    ${quiz.errors.length?`<div class="stack mt"><h3>Correction des erreurs</h3>${quiz.errors.map((q,i)=>`<article class="cmd-card"><h4>${i+1}. ${esc(q[1])}</h4><p style="margin-top:8px"><strong>${esc(q[2][q[3]])}</strong></p><p>${esc(q[4])}</p></article>`).join("")}</div>`:""}`;
+  $("quizAgain").addEventListener("click",()=>startQuiz());
+  if($("reviewErrors"))$("reviewErrors").addEventListener("click",()=>startQuiz(quiz.errors.slice()));
+}
+function startFlash(){
+  flash={pool:shuffle(flashcards.filter(f=>practiceFilter==="all"||f[0]===practiceFilter)),index:0,revealed:false};
+  renderFlash();
+}
+function renderFlash(){
+  const f=flash.pool[flash.index];
+  const n=flash.index+1;
+  const total=flash.pool.length;
+  $("flashArea").innerHTML=`
+    <div class="row between">
+      <span class="tag ${f[0]==="M104"?"violet":""}">${f[0]}</span>
+      <span class="small muted">Carte ${n} / ${total}</span>
+      ${icon("cards")}
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progression des cartes" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${total}"><span style="width:${n/total*100}%"></span></div>
+    <button class="flash ${flash.revealed?"revealed":""}" id="flashCard" aria-pressed="${flash.revealed}">
+      <span class="tag ${flash.revealed?"violet":""}">${flash.revealed?"RÉPONSE":"QUESTION"}</span>
+      <span class="flash-text">${esc(flash.revealed?f[2]:f[1])}</span>
+      <span class="hint">${icon("eye")} ${flash.revealed?"Cliquer pour revoir la question":"Cliquer pour révéler la réponse"}</span>
+    </button>
+    <div class="row between mt">
+      <button class="btn ghost" id="prevFlash" ${flash.index===0?"disabled":""}>Précédente</button>
+      <button class="btn" id="revealFlash">${flash.revealed?"Question":"Révéler"}</button>
+      <button class="btn primary" id="nextFlash">${n===total?"Revoir les cartes":"Suivante"} ${icon("right")}</button>
+    </div>`;
+  function reveal(){
+    flash.revealed=!flash.revealed;
+    renderFlash();
+    $("flashCard").focus({preventScroll:true});
+  }
+  $("flashCard").addEventListener("click",reveal);
+  $("revealFlash").addEventListener("click",reveal);
+  $("prevFlash").addEventListener("click",()=>{
+    if(flash.index>0){
+      flash.index--;
+      flash.revealed=false;
+      renderFlash();
+      $("flashCard").focus({preventScroll:true});
+    }
+  });
+  $("nextFlash").addEventListener("click",()=>{
+    if(flash.index===total-1)startFlash();
+    else{
+      flash.index++;
+      flash.revealed=false;
+      renderFlash();
+    }
+    $("flashCard").focus({preventScroll:true});
+  });
+}
+$("practiceTabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-practice]");
+  if(!b)return;
+  practiceMode=b.dataset.practice;
+  selectTabs("practiceTabs","practice",practiceMode);
+  $("quizArea").hidden=practiceMode!=="quiz";
+  $("flashArea").hidden=practiceMode!=="flash";
+});
+$("practiceFilters").addEventListener("click",e=>{
+  const b=e.target.closest("[data-filter]");
+  if(!b||b.dataset.filter===practiceFilter)return;
+  practiceFilter=b.dataset.filter;
+  selectTabs("practiceFilters","filter",practiceFilter);
+  startQuiz();
+  startFlash();
+});
+$("restartPractice").addEventListener("click",()=>{
+  if(practiceMode==="quiz")startQuiz();
+  else startFlash();
+});
+startQuiz();
+startFlash();
+
+const mobileQuery=window.matchMedia("(max-width:850px)");
+function updateSidebar(){
+  if(!mobileQuery.matches)toggleMenu(false);
+  if("inert" in $("sidebar")){
+    $("sidebar").inert=mobileQuery.matches&&!document.body.classList.contains("menu-open");
+  }
+}
+const menuObserver=new MutationObserver(updateSidebarState);
+function updateSidebarState(){
+  if("inert" in $("sidebar")){
+    $("sidebar").inert=mobileQuery.matches&&!document.body.classList.contains("menu-open");
+  }
+}
+menuObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
+if(mobileQuery.addEventListener)mobileQuery.addEventListener("change",updateSidebar);
+else if(mobileQuery.addListener)mobileQuery.addListener(updateSidebar);
+$("menuBtn").addEventListener("click",()=>{
+  updateSidebarState();
+  if(document.body.classList.contains("menu-open"))document.querySelector(".nav button.active").focus();
+});
+updateSidebar();
 </script>
-</body></html>
+</body>
+</html>
